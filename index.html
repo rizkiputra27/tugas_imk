@@ -68,11 +68,6 @@
     @keyframes rippleEffect {
       to { transform: scale(4); opacity: 0; }
     }
-    @keyframes pulseRing {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
-      70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-    }
 
     .anim-view { animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
     .anim-pop { animation: popBounce 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
@@ -104,7 +99,7 @@
       background-color: rgba(15, 23, 42, 0.96);
     }
 
-    /* Custom subtle scrollbar */
+    /* Subtle scrollbar */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
@@ -113,7 +108,10 @@
     @media print {
       body * { visibility: hidden; }
       #receipt-print-area, #receipt-print-area * { visibility: visible; }
-      #receipt-print-area { position: fixed; left: 0; top: 0; width: 100%; background: #fff !important; color: #000 !important; }
+      #receipt-print-area {
+        position: fixed; left: 0; top: 0; width: 100%; max-width: 380px;
+        background: #fff !important; color: #000 !important; padding: 16px !important;
+      }
     }
   </style>
 </head>
@@ -131,7 +129,7 @@
           <i data-lucide="fuel" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight truncate">KiosBBM</h1>
+          <h1 id="header-store-name" class="font-bold text-base sm:text-lg leading-tight tracking-tight truncate">KiosBBM</h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" id="header-date">Pencatatan Harian BBM & LPG</p>
         </div>
       </div>
@@ -161,7 +159,7 @@
         <button id="btn-theme-toggle" type="button" title="Ganti Tema Gelap/Terang" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-all active:scale-95">
           <i data-lucide="moon" id="icon-theme" class="w-5 h-5"></i>
         </button>
-        <button id="btn-mobile-settings" type="button" title="Pengaturan & Data" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-all active:scale-95">
+        <button id="btn-mobile-settings" type="button" title="Pengaturan & Database Lokal" class="p-2 rounded-xl text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-all active:scale-95">
           <i data-lucide="settings" class="w-5 h-5"></i>
         </button>
       </div>
@@ -195,12 +193,12 @@
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800 shadow-soft transition-transform hover:-translate-y-0.5">
         <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Transaksi Hari Ini</span>
+          <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Kasbon Belum Lunas</span>
           <span class="w-7 h-7 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-            <i data-lucide="receipt" class="w-4 h-4"></i>
+            <i data-lucide="clock" class="w-4 h-4"></i>
           </span>
         </div>
-        <div id="kpi-trx" class="text-lg sm:text-xl font-bold tracking-tight">0 Trx</div>
+        <div id="kpi-kasbon" class="text-lg sm:text-xl font-bold tracking-tight">Rp 0</div>
       </div>
 
       <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 sm:p-4 border border-slate-200/70 dark:border-slate-800 shadow-soft transition-transform hover:-translate-y-0.5">
@@ -221,8 +219,8 @@
           <i data-lucide="sparkles" class="w-4 h-4"></i>
         </div>
         <div>
-          <p class="text-sm font-semibold text-emerald-900 dark:text-emerald-200">Baru pertama kali menggunakan KiosBBM?</p>
-          <p class="text-xs text-emerald-700 dark:text-emerald-300/90">Klik tombol Panduan untuk mengikuti tur interaktif singkat alur kasir, catatan harian, laporan, dan stok.</p>
+          <p class="text-sm font-semibold text-emerald-900 dark:text-emerald-200">Siap digunakan — belum ada data transaksi contoh</p>
+          <p class="text-xs text-emerald-700 dark:text-emerald-300/90">Isi stok awal atau tambah produk BBM/LPG di menu <strong>Stok & Harga</strong>, lalu ikuti panduan singkat untuk mengenal alur aplikasi.</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
@@ -253,7 +251,7 @@
               </button>
             </div>
             <div class="text-xs text-slate-500 dark:text-slate-400">
-              Harga referensi Jatim Des 2026 · dapat diubah di <button type="button" onclick="switchTab('stok')" class="underline text-emerald-600 dark:text-emerald-400 font-medium">Stok & Harga</button>
+              Kelola BBM & harga di <button type="button" onclick="switchTab('stok')" class="underline text-emerald-600 dark:text-emerald-400 font-medium">Stok & Harga</button>
             </div>
           </div>
 
@@ -278,6 +276,11 @@
           <div class="flex flex-wrap items-center gap-2">
             <input id="filter-date" type="date" class="px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             <button id="btn-all-dates" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all active:scale-95">Semua Tanggal</button>
+            <select id="filter-status" class="px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="semua">Semua Status</option>
+              <option value="lunas">Lunas</option>
+              <option value="kasbon">Kasbon (Belum Lunas)</option>
+            </select>
             <select id="filter-payment" class="px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="semua">Semua Metode</option>
               <option value="Tunai">Tunai</option>
@@ -287,7 +290,7 @@
             </select>
           </div>
           <div class="flex items-center gap-2">
-            <div class="relative flex-1 md:w-56">
+            <div class="relative flex-1 md:w-52">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input id="search-trx" type="text" placeholder="Cari produk / pelanggan..." class="w-full pl-9 pr-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
             </div>
@@ -328,7 +331,7 @@
                 <th class="px-4 py-3 font-semibold">Waktu / No</th>
                 <th class="px-4 py-3 font-semibold">Pelanggan</th>
                 <th class="px-4 py-3 font-semibold">Item Terjual</th>
-                <th class="px-4 py-3 font-semibold">Metode</th>
+                <th class="px-4 py-3 font-semibold">Metode & Status</th>
                 <th class="px-4 py-3 font-semibold text-right">Total</th>
                 <th class="px-4 py-3 font-semibold text-right">Est. Laba</th>
                 <th class="px-4 py-3 font-semibold text-center">Aksi</th>
@@ -350,7 +353,7 @@
           <div class="flex items-center justify-between mb-4">
             <div>
               <h2 class="font-bold text-base">Tren Omzet & Estimasi Laba (7 Hari Terakhir)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan otomatis dari semua transaksi tercatat</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Ringkasan otomatis dari semua transaksi tersimpan di localStorage</p>
             </div>
           </div>
           <div class="relative h-72">
@@ -388,20 +391,23 @@
         </div>
 
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-4 sm:p-5">
-          <h2 class="font-bold text-base mb-3">Tutup Kasir per Metode Bayar</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Berdasarkan transaksi hari ini untuk pencocokan uang laci</p>
+          <h2 class="font-bold text-base mb-3">Tutup Kasir Hari Ini</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Kasbon yang sudah dilunasi dihitung sesuai metode pelunasannya</p>
           <div id="report-payment-cards" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- ================= TAB 4: STOK & HARGA ================= -->
+    <!-- ================= TAB 4: STOK & HARGA (CRUD) ================= -->
     <section id="view-stok" class="view-section hidden anim-view space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="font-bold text-lg">Manajemen Stok & Harga</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Sesuaikan stok masuk, harga jual, dan harga modal kapan saja.</p>
+          <h2 class="font-bold text-lg">Manajemen Produk BBM & LPG (CRUD)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tambah produk baru, ubah nama/kategori/harga, hapus produk, atau catat restok.</p>
         </div>
+        <button id="btn-add-product" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-glow flex items-center justify-center gap-2 transition-all active:scale-95 btn-ripple shrink-0">
+          <i data-lucide="plus" class="w-4 h-4"></i> Tambah Produk
+        </button>
       </div>
 
       <div id="stock-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -463,33 +469,94 @@
     </div>
   </div>
 
-  <!-- Receipt / Success Modal -->
+  <!-- Receipt / Struk Penjualan Modal (Detailed) -->
   <div id="receipt-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeModal('receipt-modal')"></div>
-    <div class="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden anim-view">
-      <div id="receipt-print-area" class="p-5">
+    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 anim-view">
+      <div id="receipt-print-area" class="p-5 sm:p-6">
         <div id="receipt-success-badge" class="hidden flex-col items-center justify-center mb-3">
-          <div class="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/70 flex items-center justify-center check-circle">
-            <svg class="w-8 h-8 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <div class="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-950/70 flex items-center justify-center check-circle">
+            <svg class="w-7 h-7 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
               <path class="check-path" d="M5 13l4 4L19 7"></path>
             </svg>
           </div>
-          <p class="font-bold text-emerald-600 dark:text-emerald-400 mt-2 text-sm">Transaksi Tersimpan!</p>
+          <p class="font-bold text-emerald-600 dark:text-emerald-400 mt-1.5 text-sm">Transaksi Berhasil Disimpan</p>
         </div>
+
+        <!-- Store Header -->
         <div class="text-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-3 mb-3">
           <h3 class="font-extrabold text-lg tracking-tight" id="rcp-store-name">KiosBBM</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Bukti Penjualan Harian BBM & LPG</p>
-          <p class="text-[11px] text-slate-400 mt-1" id="rcp-meta"></p>
+          <p id="rcp-store-address" class="text-[11px] text-slate-500 dark:text-slate-400 hidden"></p>
+          <p id="rcp-store-phone" class="text-[11px] text-slate-500 dark:text-slate-400 hidden"></p>
+          <p class="text-[11px] text-slate-400 mt-1">STRUK PENJUALAN BBM & LPG</p>
         </div>
-        <div id="rcp-items" class="space-y-2 text-sm border-b border-dashed border-slate-300 dark:border-slate-700 pb-3 mb-3"></div>
-        <div class="space-y-1 text-sm">
-          <div class="flex justify-between font-bold text-base"><span>Total</span><span id="rcp-total"></span></div>
-          <div class="flex justify-between text-slate-500 dark:text-slate-400 text-xs"><span>Metode</span><span id="rcp-method"></span></div>
-          <div class="flex justify-between text-slate-500 dark:text-slate-400 text-xs" id="rcp-cash-row"><span>Bayar / Kembali</span><span id="rcp-cash"></span></div>
-          <div class="flex justify-between text-slate-500 dark:text-slate-400 text-xs"><span>Pelanggan</span><span id="rcp-customer"></span></div>
+
+        <!-- Transaction Meta Details -->
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] border-b border-dashed border-slate-300 dark:border-slate-700 pb-3 mb-3">
+          <div class="text-slate-400">No. Transaksi</div>
+          <div class="font-bold text-right" id="rcp-id"></div>
+          <div class="text-slate-400">Tanggal / Waktu</div>
+          <div class="font-medium text-right" id="rcp-datetime"></div>
+          <div class="text-slate-400">Kasir</div>
+          <div class="font-medium text-right" id="rcp-cashier"></div>
+          <div class="text-slate-400">Pelanggan</div>
+          <div class="font-medium text-right" id="rcp-customer"></div>
+          <div class="text-slate-400">Status Pembayaran</div>
+          <div class="text-right" id="rcp-status-badge"></div>
         </div>
-        <p class="text-center text-[11px] text-slate-400 mt-4">Terima kasih atas kunjungan Anda.</p>
+
+        <!-- Itemized Details -->
+        <div class="border-b border-dashed border-slate-300 dark:border-slate-700 pb-3 mb-3">
+          <div class="grid grid-cols-12 text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-2">
+            <span class="col-span-6">Produk</span>
+            <span class="col-span-2 text-right">Qty</span>
+            <span class="col-span-4 text-right">Subtotal</span>
+          </div>
+          <div id="rcp-items" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- Payment Breakdown -->
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between text-slate-500 dark:text-slate-400">
+            <span>Jumlah Item / Total Qty</span>
+            <span id="rcp-qty-summary" class="font-medium"></span>
+          </div>
+          <div class="flex justify-between text-slate-500 dark:text-slate-400">
+            <span>Subtotal</span>
+            <span id="rcp-subtotal" class="font-medium"></span>
+          </div>
+          <div class="flex justify-between font-extrabold text-base pt-1 border-t border-slate-100 dark:border-slate-800">
+            <span>TOTAL</span>
+            <span id="rcp-total"></span>
+          </div>
+          <div class="flex justify-between text-slate-500 dark:text-slate-400 pt-1">
+            <span>Metode Pembayaran</span>
+            <span id="rcp-method" class="font-semibold text-slate-700 dark:text-slate-200"></span>
+          </div>
+          <div id="rcp-cash-row" class="space-y-1">
+            <div class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Uang Diterima</span>
+              <span id="rcp-paid" class="font-medium"></span>
+            </div>
+            <div class="flex justify-between text-slate-500 dark:text-slate-400">
+              <span>Kembalian</span>
+              <span id="rcp-change" class="font-semibold text-emerald-600 dark:text-emerald-400"></span>
+            </div>
+          </div>
+          <div id="rcp-settlement-row" class="hidden pt-1.5 mt-1 border-t border-dashed border-slate-200 dark:border-slate-700 text-[11px] bg-emerald-50/70 dark:bg-emerald-950/40 rounded-lg p-2">
+            <div class="font-semibold text-emerald-700 dark:text-emerald-300">Riwayat Pelunasan Kasbon</div>
+            <div id="rcp-settlement-info" class="text-emerald-600 dark:text-emerald-400"></div>
+          </div>
+          <div id="rcp-note-row" class="hidden pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            <span class="font-semibold">Catatan:</span> <span id="rcp-note"></span>
+          </div>
+        </div>
+
+        <p class="text-center text-[11px] text-slate-400 mt-4 pt-3 border-t border-dashed border-slate-200 dark:border-slate-800">
+          Terima kasih atas kunjungan Anda.<br />Simpan struk ini sebagai bukti transaksi sah.
+        </p>
       </div>
+
       <div class="px-5 pb-5 grid grid-cols-3 gap-2">
         <button id="btn-copy-receipt" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-all active:scale-95">Salin Teks</button>
         <button id="btn-print-receipt" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-sky-600 hover:bg-sky-700 text-white transition-all active:scale-95">Cetak</button>
@@ -498,72 +565,163 @@
     </div>
   </div>
 
-  <!-- Product Edit / Restock Modal -->
+  <!-- Settle Kasbon Modal -->
+  <div id="kasbon-modal" class="fixed inset-0 z-[65] hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeModal('kasbon-modal')"></div>
+    <div class="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 anim-view space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg">Pelunasan Kasbon</h3>
+        <button type="button" onclick="closeModal('kasbon-modal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-3.5 text-xs space-y-1">
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">No. Transaksi</span><span id="kb-trx-id" class="font-bold"></span></div>
+        <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Pelanggan</span><span id="kb-customer" class="font-semibold"></span></div>
+        <div class="flex justify-between text-sm pt-1 border-t border-amber-200/70 dark:border-amber-800/50">
+          <span class="font-medium">Total Tagihan</span><span id="kb-total" class="font-extrabold text-amber-700 dark:text-amber-300"></span>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Dibayar Menggunakan</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-settle="Tunai" class="settle-method-btn py-2 rounded-xl text-xs font-semibold transition-all active:scale-95">Tunai</button>
+          <button type="button" data-settle="QRIS" class="settle-method-btn py-2 rounded-xl text-xs font-semibold transition-all active:scale-95">QRIS</button>
+          <button type="button" data-settle="Transfer" class="settle-method-btn py-2 rounded-xl text-xs font-semibold transition-all active:scale-95">Transfer</button>
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Catatan Pelunasan (Opsional)</label>
+        <input id="kb-note" type="text" placeholder="Contoh: Dibayar lewat transfer BCA" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeModal('kasbon-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700">Batal</button>
+        <button id="btn-confirm-settle" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all flex items-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Tandai Lunas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product CRUD Modal (Create / Edit / Restock) -->
   <div id="stock-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeModal('stock-modal')"></div>
-    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 anim-view">
+    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 anim-view">
       <div class="flex items-center justify-between mb-4">
-        <h3 id="stock-modal-title" class="font-bold text-lg">Edit Produk</h3>
+        <h3 id="stock-modal-title" class="font-bold text-lg">Tambah Produk</h3>
         <button type="button" onclick="closeModal('stock-modal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form id="stock-modal-form" class="space-y-3.5">
         <input type="hidden" id="edit-prod-id" />
-        <div id="restock-section" class="space-y-2 p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/60">
-          <label class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Tambah / Kurangi Stok (<span id="edit-prod-unit">L</span>)</label>
-          <div class="flex items-center gap-2">
-            <input id="edit-restock-qty" type="number" step="any" placeholder="Contoh: 50 atau -5" class="flex-1 px-3 py-2 rounded-xl text-sm border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nama Produk *</label>
+            <input id="edit-prod-name" type="text" required placeholder="Contoh: Pertamax Turbo" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
-          <input id="edit-restock-note" type="text" placeholder="Catatan (misal: Kiriman Pertamina pagi)" class="w-full px-3 py-2 rounded-xl text-xs border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-        </div>
-        <div id="price-section" class="grid grid-cols-2 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Keterangan Singkat</label>
+            <input id="edit-prod-subtitle" type="text" placeholder="Contoh: RON 98 · Bensin" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Harga Jual (Rp)</label>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kategori *</label>
+            <select id="edit-prod-category" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="bensin">Bensin</option>
+              <option value="solar">Solar</option>
+              <option value="lpg">LPG</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Satuan *</label>
+            <select id="edit-prod-unit" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="L">Liter (L)</option>
+              <option value="Tabung">Tabung</option>
+              <option value="Pcs">Pcs</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="restock-section" class="space-y-2 p-3.5 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/60">
+          <label id="restock-label" class="text-xs font-semibold text-emerald-800 dark:text-emerald-300">Tambah / Kurangi Stok</label>
+          <input id="edit-restock-qty" type="number" step="any" placeholder="Contoh: 100 atau -5" class="w-full px-3 py-2 rounded-xl text-sm border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input id="edit-restock-note" type="text" placeholder="Catatan (misal: Kiriman pagi)" class="w-full px-3 py-2 rounded-xl text-xs border border-emerald-200 dark:border-emerald-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Harga Jual (Rp) *</label>
             <input id="edit-sell-price" type="number" min="0" step="50" required class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Harga Modal (Rp)</label>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Harga Modal (Rp) *</label>
             <input id="edit-cost-price" type="number" min="0" step="50" required class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
           <div class="col-span-2">
             <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Batas Peringatan Stok Menipis</label>
-            <input id="edit-min-stock" type="number" min="0" step="any" required class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <input id="edit-min-stock" type="number" min="0" step="any" required value="10" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
+
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('stock-modal')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 transition-all">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all">Simpan Perubahan</button>
+          <button type="submit" id="stock-modal-submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all">Simpan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Settings & Database Modal -->
   <div id="settings-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeModal('settings-modal')"></div>
-    <div class="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 anim-view space-y-4">
+    <div class="relative w-full max-w-md max-h-[92vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 anim-view space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg">Pengaturan Toko & Data</h3>
+        <h3 class="font-bold text-lg">Pengaturan Toko & Database</h3>
         <button type="button" onclick="closeModal('settings-modal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div>
-        <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nama Toko (tampil di header & struk)</label>
-        <input id="setting-store-name" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-      </div>
-      <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-800 dark:text-amber-200">
-        Data disimpan otomatis di browser perangkat ini (lokal). Anda dapat mengekspor catatan harian ke CSV dari tab <strong>Riwayat</strong> sebagai cadangan.
-      </div>
-      <div class="flex flex-col gap-2">
-        <button id="btn-save-store-name" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all">Simpan Nama Toko</button>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-replay-tour-settings" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 transition-all">Putar Ulang Panduan</button>
-          <button id="btn-ask-reset" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300 active:scale-95 transition-all">Reset Data Demo</button>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nama Toko (header & struk)</label>
+          <input id="setting-store-name" type="text" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-        <button id="btn-ask-clear-trx" type="button" class="py-2.5 rounded-xl text-xs font-semibold border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 active:scale-95 transition-all">Kosongkan Semua Riwayat Transaksi</button>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Alamat Toko (opsional, tampil di struk)</label>
+          <input id="setting-store-address" type="text" placeholder="Contoh: Jl. Merdeka No. 12" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">No. HP Toko</label>
+            <input id="setting-store-phone" type="text" placeholder="08xx-xxxx-xxxx" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Nama Kasir Default</label>
+            <input id="setting-cashier-name" type="text" placeholder="Contoh: Admin" class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+        <button id="btn-save-store-info" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all">Simpan Info Toko</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold flex items-center gap-1.5"><i data-lucide="database" class="w-3.5 h-3.5 text-emerald-500"></i> Database Lokal (localStorage)</span>
+          <span id="db-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">Aktif</span>
+        </div>
+        <p id="db-stats-text" class="text-slate-500 dark:text-slate-400"></p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button id="btn-backup-json" type="button" class="py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all active:scale-95">Backup JSON</button>
+          <label class="py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all active:scale-95 text-center cursor-pointer">
+            Restore JSON
+            <input id="input-restore-json" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-replay-tour-settings" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 transition-all">Putar Ulang Panduan</button>
+        <button id="btn-ask-clear-all" type="button" class="py-2.5 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/50 dark:text-rose-300 active:scale-95 transition-all">Reset Kosong</button>
       </div>
     </div>
   </div>
 
-  <!-- Confirmation Modal (Replaces native confirm) -->
+  <!-- Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-[75] hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeModal('confirm-modal')"></div>
     <div class="relative w-full max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 anim-view">
@@ -602,87 +760,77 @@
   </div>
 
   <script>
-    // ============== STORAGE & DEFAULT STATE ==============
-    const STORAGE_KEY = 'kiosbbm_state_v1';
-    const TOUR_DONE_KEY = 'kiosbbm_tour_done_v1';
-    const HINT_DISMISSED_KEY = 'kiosbbm_hint_dismissed_v1';
+    // ============== LOCALSTORAGE DATABASE ==============
+    const STORAGE_KEY = 'kiosbbm_state_v2';
+    const TOUR_DONE_KEY = 'kiosbbm_tour_done_v2';
+    const HINT_DISMISSED_KEY = 'kiosbbm_hint_dismissed_v2';
 
     function safeGet(key, fallback = null) {
       try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
     }
     function safeSet(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch { return false; }
     }
 
     function todayISO(offsetDays = 0) {
       const d = new Date();
       d.setDate(d.getDate() + offsetDays);
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function createDefaultProducts() {
-      // Referensi harga Pertamina Jawa Timur Desember 2026
+    function nowTimeStr() {
+      const now = new Date();
+      return `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function buildQuickButtons(category, unit) {
+      if (unit === 'L') {
+        return {
+          quickQty: category === 'solar' ? [5, 10, 20] : [1, 2, 5],
+          quickNominal: category === 'solar' ? [50000, 100000, 150000] : [10000, 20000, 50000]
+        };
+      }
+      return { quickQty: [1, 2, 3], quickNominal: [] };
+    }
+
+    // Katalog dasar tanpa mock transaksi/log — langsung siap pakai & bisa di-CRUD penuh
+    function createBaseProducts() {
       return [
-        { id: 'pertalite', name: 'Pertalite', subtitle: 'RON 90 · Bensin', category: 'bensin', unit: 'L', price: 10000, cost: 9000, stock: 185, minStock: 40, quickQty: [1, 2, 5], quickNominal: [10000, 20000, 50000] },
-        { id: 'pertamax', name: 'Pertamax', subtitle: 'RON 92 · Bensin', category: 'bensin', unit: 'L', price: 15950, cost: 14800, stock: 96, minStock: 30, quickQty: [1, 2, 5], quickNominal: [20000, 50000, 100000] },
-        { id: 'biosolar', name: 'Biosolar', subtitle: 'Subsidi · Solar', category: 'solar', unit: 'L', price: 6800, cost: 6000, stock: 140, minStock: 40, quickQty: [5, 10, 20], quickNominal: [50000, 100000, 150000] },
-        { id: 'dexlite', name: 'Dexlite', subtitle: 'CN 51 · Solar', category: 'solar', unit: 'L', price: 23700, cost: 22000, stock: 24, minStock: 30, quickQty: [2, 5, 10], quickNominal: [50000, 100000, 200000] },
-        { id: 'lpg3', name: 'LPG 3 kg', subtitle: 'Tabung Hijau', category: 'lpg', unit: 'Tabung', price: 19000, cost: 16500, stock: 28, minStock: 10, quickQty: [1, 2, 3], quickNominal: [] },
-        { id: 'lpg55', name: 'Bright Gas 5,5 kg', subtitle: 'Tabung Pink', category: 'lpg', unit: 'Tabung', price: 107000, cost: 98000, stock: 9, minStock: 5, quickQty: [1, 2], quickNominal: [] },
-        { id: 'lpg12', name: 'LPG 12 kg', subtitle: 'Tabung Biru/Pink', category: 'lpg', unit: 'Tabung', price: 230000, cost: 215000, stock: 4, minStock: 5, quickQty: [1, 2], quickNominal: [] }
+        { id: 'pertalite', name: 'Pertalite', subtitle: 'RON 90 · Bensin', category: 'bensin', unit: 'L', price: 10000, cost: 9000, stock: 0, minStock: 30, ...buildQuickButtons('bensin', 'L') },
+        { id: 'pertamax', name: 'Pertamax', subtitle: 'RON 92 · Bensin', category: 'bensin', unit: 'L', price: 15950, cost: 14800, stock: 0, minStock: 30, ...buildQuickButtons('bensin', 'L') },
+        { id: 'biosolar', name: 'Biosolar', subtitle: 'Subsidi · Solar', category: 'solar', unit: 'L', price: 6800, cost: 6000, stock: 0, minStock: 30, ...buildQuickButtons('solar', 'L') },
+        { id: 'dexlite', name: 'Dexlite', subtitle: 'CN 51 · Solar', category: 'solar', unit: 'L', price: 23700, cost: 22000, stock: 0, minStock: 20, ...buildQuickButtons('solar', 'L') },
+        { id: 'lpg3', name: 'LPG 3 kg', subtitle: 'Tabung Hijau', category: 'lpg', unit: 'Tabung', price: 19000, cost: 16500, stock: 0, minStock: 10, ...buildQuickButtons('lpg', 'Tabung') },
+        { id: 'lpg55', name: 'Bright Gas 5,5 kg', subtitle: 'Tabung Pink', category: 'lpg', unit: 'Tabung', price: 107000, cost: 98000, stock: 0, minStock: 5, ...buildQuickButtons('lpg', 'Tabung') },
+        { id: 'lpg12', name: 'LPG 12 kg', subtitle: 'Tabung Biru/Pink', category: 'lpg', unit: 'Tabung', price: 230000, cost: 215000, stock: 0, minStock: 5, ...buildQuickButtons('lpg', 'Tabung') }
       ];
     }
 
-    function createDemoTransactions(products) {
-      const pMap = Object.fromEntries(products.map(p => [p.id, p]));
-      const mkItem = (id, qty) => {
-        const p = pMap[id];
-        const subtotal = Math.round(qty * p.price);
-        const profit = Math.round(qty * (p.price - p.cost));
-        return { productId: id, name: p.name, category: p.category, unit: p.unit, price: p.price, cost: p.cost, qty, subtotal, profit };
-      };
-      const mkTrx = (id, dateStr, timeStr, customer, method, items, cashPaid) => {
-        const total = items.reduce((s, i) => s + i.subtotal, 0);
-        const profit = items.reduce((s, i) => s + i.profit, 0);
-        return { id, date: dateStr, time: timeStr, customer, method, items, total, profit, cashPaid: cashPaid ?? total, change: Math.max(0, (cashPaid ?? total) - total), isDemo: true };
-      };
-      return [
-        mkTrx('TRX-1001', todayISO(-3), '08:15', 'Pak Budi', 'Tunai', [mkItem('pertalite', 5), mkItem('lpg3', 1)], 100000),
-        mkTrx('TRX-1002', todayISO(-2), '10:40', 'Bu Sari', 'QRIS', [mkItem('lpg55', 1), mkItem('pertamax', 3)]),
-        mkTrx('TRX-1003', todayISO(-1), '09:20', 'Mas Agung', 'Tunai', [mkItem('biosolar', 15)], 110000),
-        mkTrx('TRX-1004', todayISO(-1), '16:05', 'Warung Mbak Ani', 'Transfer', [mkItem('lpg3', 3), mkItem('lpg12', 1)]),
-        mkTrx('TRX-1005', todayISO(0), '07:45', 'Umum', 'Tunai', [mkItem('pertalite', 2)], 20000),
-        mkTrx('TRX-1006', todayISO(0), '08:30', 'Pak Hendra', 'QRIS', [mkItem('pertamax', 4), mkItem('lpg3', 2)]),
-        mkTrx('TRX-1007', todayISO(0), '09:05', 'Truk Proyek', 'Tunai', [mkItem('biosolar', 10)], 100000)
-      ];
-    }
-
-    function createInitialState() {
-      const products = createDefaultProducts();
+    function createEmptyState() {
       return {
         storeName: 'KiosBBM',
+        storeAddress: '',
+        storePhone: '',
+        cashierName: 'Kasir',
         theme: 'light',
-        products,
-        transactions: createDemoTransactions(products),
-        stockLogs: [
-          { time: `${todayISO(0)} 07:00`, product: 'Pertalite', change: '+100 L', note: 'Stok awal pembukaan' },
-          { time: `${todayISO(0)} 07:00`, product: 'LPG 3 kg', change: '+20 Tabung', note: 'Drop pangkalan pagi' }
-        ],
-        nextTrxNum: 1008
+        products: createBaseProducts(),
+        transactions: [],
+        stockLogs: [],
+        nextTrxNum: 1001
       };
     }
 
-    let state = safeGet(STORAGE_KEY, null) || createInitialState();
+    let state = safeGet(STORAGE_KEY, null) || createEmptyState();
     let cart = [];
     let currentTab = 'kasir';
     let currentCat = 'semua';
     let paymentMethod = 'Tunai';
     let cashPaidInput = '';
     let customerNameInput = '';
+    let trxNoteInput = '';
     let confirmCallback = null;
+    let settleTrxId = null;
+    let settleMethod = 'Tunai';
     let chartDaily = null;
     let chartCategory = null;
     let lastReceiptData = null;
@@ -697,10 +845,11 @@
       const n = Number(q) || 0;
       return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
     };
+    const isTrxUnpaid = (t) => t.status === 'kasbon' || (t.method === 'Kasbon' && t.status !== 'lunas');
     const catMeta = {
-      bensin: { label: 'Bensin', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300', bar: 'bg-amber-500', iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400', icon: 'flame', ring: 'border-amber-200 dark:border-amber-900/50' },
-      solar: { label: 'Solar', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300', bar: 'bg-indigo-500', iconBg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400', icon: 'droplets', ring: 'border-indigo-200 dark:border-indigo-900/50' },
-      lpg: { label: 'LPG', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300', bar: 'bg-emerald-500', iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400', icon: 'cylinder', ring: 'border-emerald-200 dark:border-emerald-900/50' }
+      bensin: { label: 'Bensin', badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300', bar: 'bg-amber-500', iconBg: 'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400', icon: 'flame' },
+      solar: { label: 'Solar', badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950/70 dark:text-indigo-300', bar: 'bg-indigo-500', iconBg: 'bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50 dark:text-indigo-400', icon: 'droplets' },
+      lpg: { label: 'LPG', badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300', bar: 'bg-emerald-500', iconBg: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400', icon: 'cylinder' }
     };
 
     function pulseEl(id) {
@@ -709,6 +858,10 @@
       el.classList.remove('anim-pulse-val');
       void el.offsetWidth;
       el.classList.add('anim-pulse-val');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     // ============== TOAST & RIPPLE ==============
@@ -725,7 +878,7 @@
       toast.className = `pointer-events-auto relative overflow-hidden rounded-2xl shadow-xl px-4 py-3 text-sm font-medium flex items-center gap-2.5 anim-toast-in ${colors[type] || colors.info}`;
       toast.innerHTML = `
         <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
-        <span class="flex-1 text-xs sm:text-sm">${message}</span>
+        <span class="flex-1 text-xs sm:text-sm">${escapeHtml(message)}</span>
         <div class="toast-bar absolute bottom-0 left-0 h-0.5 bg-white/50"></div>
       `;
       container.appendChild(toast);
@@ -804,11 +957,15 @@
       const todayTrx = state.transactions.filter(t => t.date === today);
       const omzet = todayTrx.reduce((s, t) => s + t.total, 0);
       const laba = todayTrx.reduce((s, t) => s + t.profit, 0);
+      const unpaidKasbon = state.transactions.filter(isTrxUnpaid).reduce((s, t) => s + t.total, 0);
       const lowStockCount = state.products.filter(p => p.stock <= p.minStock).length;
 
       document.getElementById('kpi-omzet').textContent = fmtRp(omzet);
       document.getElementById('kpi-laba').textContent = fmtRp(laba);
-      document.getElementById('kpi-trx').textContent = `${todayTrx.length} Trx`;
+      const kbEl = document.getElementById('kpi-kasbon');
+      kbEl.textContent = fmtRp(unpaidKasbon);
+      kbEl.className = `text-lg sm:text-xl font-bold tracking-tight ${unpaidKasbon > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-100'}`;
+
       const lowEl = document.getElementById('kpi-lowstock');
       lowEl.textContent = `${lowStockCount} Produk`;
       lowEl.className = `text-lg sm:text-xl font-bold tracking-tight ${lowStockCount > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`;
@@ -816,7 +973,7 @@
       if (pulse) {
         pulseEl('kpi-omzet');
         pulseEl('kpi-laba');
-        pulseEl('kpi-trx');
+        pulseEl('kpi-kasbon');
       }
     }
 
@@ -837,8 +994,19 @@
       const grid = document.getElementById('tour-step-produk');
       const items = currentCat === 'semua' ? state.products : state.products.filter(p => p.category === currentCat);
 
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-8 text-center border border-slate-200 dark:border-slate-800">
+            <p class="text-sm font-semibold mb-1">Belum ada produk di kategori ini</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">Tambahkan produk BBM atau LPG baru melalui menu Stok & Harga.</p>
+            <button type="button" onclick="openProductModal(null)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95">+ Tambah Produk</button>
+          </div>
+        `;
+        return;
+      }
+
       grid.innerHTML = items.map(p => {
-        const meta = catMeta[p.category];
+        const meta = catMeta[p.category] || catMeta.bensin;
         const isLow = p.stock <= p.minStock;
         const isEmpty = p.stock <= 0;
         const stockClass = isEmpty
@@ -847,51 +1015,58 @@
             ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
         const inCart = cart.find(c => c.productId === p.id);
+        const shortUnit = p.unit === 'Tabung' ? 'Tbg' : p.unit;
 
         return `
           <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${inCart ? 'border-emerald-400 dark:border-emerald-500 ring-1 ring-emerald-400/40' : 'border-slate-200/80 dark:border-slate-800'} shadow-soft flex flex-col justify-between transition-all hover:-translate-y-0.5">
             <div>
               <div class="flex items-start justify-between gap-2 mb-2.5">
-                <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
                   <div class="w-10 h-10 rounded-xl ${meta.iconBg} flex items-center justify-center shrink-0">
                     <i data-lucide="${meta.icon}" class="w-5 h-5"></i>
                   </div>
-                  <div>
-                    <h3 class="font-bold text-sm sm:text-base leading-tight">${p.name}</h3>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${p.subtitle}</p>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-sm sm:text-base leading-tight truncate">${escapeHtml(p.name)}</h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${escapeHtml(p.subtitle || meta.label)}</p>
                   </div>
                 </div>
                 <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${stockClass}">
-                  ${isEmpty ? 'Habis' : `${fmtQty(p.stock)} ${p.unit}`}
+                  ${isEmpty ? 'Habis' : `${fmtQty(p.stock)} ${escapeHtml(p.unit)}`}
                 </span>
               </div>
 
               <div class="flex items-baseline justify-between mb-3">
                 <span class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">${fmtRp(p.price)}</span>
-                <span class="text-xs text-slate-400">/ ${p.unit}</span>
+                <span class="text-xs text-slate-400">/ ${escapeHtml(p.unit)}</span>
               </div>
             </div>
 
-            <div class="space-y-2">
-              <div class="flex flex-wrap gap-1.5">
-                ${p.quickQty.map(q => `
-                  <button type="button" ${isEmpty ? 'disabled' : ''} onclick="addToCart('${p.id}', ${q})"
-                    class="flex-1 min-w-[46px] py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300 disabled:opacity-40 transition-all active:scale-95">
-                    +${q} ${p.unit === 'Tabung' ? 'Tbg' : p.unit}
-                  </button>
-                `).join('')}
-              </div>
-              ${p.quickNominal.length ? `
+            ${isEmpty ? `
+              <button type="button" onclick="openProductModal('${p.id}')" class="w-full py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-dashed border-emerald-300 dark:border-emerald-800 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Isi Stok Awal
+              </button>
+            ` : `
+              <div class="space-y-2">
                 <div class="flex flex-wrap gap-1.5">
-                  ${p.quickNominal.map(nom => `
-                    <button type="button" ${isEmpty ? 'disabled' : ''} onclick="addByNominal('${p.id}', ${nom})"
-                      class="flex-1 min-w-[54px] py-1.5 px-1.5 rounded-lg text-[11px] font-semibold border border-dashed border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 disabled:opacity-40 transition-all active:scale-95">
-                      ${nom / 1000}rb
+                  ${(p.quickQty || [1, 2, 5]).map(q => `
+                    <button type="button" onclick="addToCart('${p.id}', ${q})"
+                      class="flex-1 min-w-[46px] py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300 transition-all active:scale-95">
+                      +${q} ${escapeHtml(shortUnit)}
                     </button>
                   `).join('')}
                 </div>
-              ` : ''}
-            </div>
+                ${(p.quickNominal || []).length ? `
+                  <div class="flex flex-wrap gap-1.5">
+                    ${p.quickNominal.map(nom => `
+                      <button type="button" onclick="addByNominal('${p.id}', ${nom})"
+                        class="flex-1 min-w-[54px] py-1.5 px-1.5 rounded-lg text-[11px] font-semibold border border-dashed border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-all active:scale-95">
+                        ${nom / 1000}rb
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            `}
           </div>
         `;
       }).join('');
@@ -951,6 +1126,7 @@
       cart = [];
       cashPaidInput = '';
       customerNameInput = '';
+      trxNoteInput = '';
       renderProducts();
       renderCart();
     }
@@ -982,7 +1158,7 @@
               <i data-lucide="shopping-basket" class="w-6 h-6"></i>
             </div>
             <h3 class="font-bold text-sm mb-1">Keranjang Masih Kosong</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Ketuk tombol jumlah (+1L, +20rb, +1 Tbg) pada kartu produk untuk mulai mencatat penjualan.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Pilih produk di sebelah kiri untuk mulai mencatat transaksi penjualan.</p>
           </div>
         `;
       }
@@ -996,19 +1172,19 @@
             <button type="button" onclick="clearCart()" class="text-xs font-medium text-rose-600 hover:underline">Kosongkan</button>
           </div>
 
-          <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+          <div class="space-y-2.5 max-h-56 overflow-y-auto pr-1">
             ${detailed.map(item => `
               <div class="flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/70 rounded-xl p-2.5">
                 <div class="min-w-0 flex-1">
-                  <div class="font-semibold text-xs sm:text-sm truncate">${item.name}</div>
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${fmtRp(item.price)} / ${item.unit}</div>
+                  <div class="font-semibold text-xs sm:text-sm truncate">${escapeHtml(item.name)}</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">${fmtRp(item.price)} / ${escapeHtml(item.unit)}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty - (item.unit === 'Tabung' ? 1 : 0.5)).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">-</button>
+                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty - (item.unit === 'L' ? 0.5 : 1)).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">-</button>
                   <input type="number" step="any" min="0.1" value="${fmtQty(item.qty)}"
                     onchange="updateCartQty('${item.productId}', this.value)"
                     class="w-12 text-center py-1 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900" />
-                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty + (item.unit === 'Tabung' ? 1 : 0.5)).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">+</button>
+                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty + (item.unit === 'L' ? 0.5 : 1)).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">+</button>
                 </div>
                 <div class="text-right min-w-[70px]">
                   <div class="font-bold text-xs">${fmtRp(item.subtotal)}</div>
@@ -1025,11 +1201,12 @@
                 ${['Tunai', 'QRIS', 'Transfer', 'Kasbon'].map(m => `
                   <button type="button" onclick="setPaymentMethod('${m}')" class="py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 ${
                     paymentMethod === m
-                      ? 'bg-emerald-600 text-white shadow-sm'
+                      ? (m === 'Kasbon' ? 'bg-amber-500 text-white shadow-sm' : 'bg-emerald-600 text-white shadow-sm')
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
                   }">${m}</button>
                 `).join('')}
               </div>
+              ${paymentMethod === 'Kasbon' ? `<p class="text-[11px] text-amber-600 dark:text-amber-400 mt-1.5">Status otomatis tercatat <strong>Belum Lunas</strong> dan dapat dilunasi kapan saja di menu Riwayat.</p>` : ''}
             </div>
 
             ${paymentMethod === 'Tunai' ? `
@@ -1052,11 +1229,19 @@
               </div>
             ` : ''}
 
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Nama Pelanggan (Opsional)</label>
-              <input type="text" value="${customerNameInput}" placeholder="Contoh: Umum / Pak Joko"
-                oninput="customerNameInput = this.value"
-                class="w-full px-3 py-2 rounded-xl text-sm border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Pelanggan ${paymentMethod === 'Kasbon' ? '*' : '(Opsional)'}</label>
+                <input type="text" value="${escapeHtml(customerNameInput)}" placeholder="${paymentMethod === 'Kasbon' ? 'Wajib isi nama' : 'Umum / Nama'}"
+                  oninput="customerNameInput = this.value"
+                  class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">Catatan (Opsional)</label>
+                <input type="text" value="${escapeHtml(trxNoteInput)}" placeholder="Plat / Keterangan"
+                  oninput="trxNoteInput = this.value"
+                  class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              </div>
             </div>
 
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
@@ -1077,12 +1262,10 @@
       paymentMethod = m;
       renderCart();
     }
-
     function setCashPaid(val) {
       cashPaidInput = String(val);
       renderCart();
     }
-
     function onCashInput(val) {
       cashPaidInput = val;
       const { total } = getCartTotals();
@@ -1119,77 +1302,121 @@
       const { detailed, total, profit } = getCartTotals();
       if (detailed.length === 0) return;
 
-      const paid = paymentMethod === 'Tunai' ? (cashPaidInput === '' ? total : Math.max(0, Number(cashPaidInput) || 0)) : total;
+      if (paymentMethod === 'Kasbon' && !customerNameInput.trim()) {
+        showToast('Mohon isi nama pelanggan untuk transaksi Kasbon.', 'warn');
+        return;
+      }
+
+      const paid = paymentMethod === 'Tunai'
+        ? (cashPaidInput === '' ? total : Math.max(0, Number(cashPaidInput) || 0))
+        : (paymentMethod === 'Kasbon' ? 0 : total);
+
       if (paymentMethod === 'Tunai' && paid < total) {
         showToast('Uang diterima masih kurang dari total bayar.', 'error');
         return;
       }
 
-      // Deduct stock
-      const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-      const dateStr = todayISO(0);
-
       detailed.forEach(item => {
         const p = state.products.find(x => x.id === item.productId);
-        if (p) {
-          p.stock = Math.max(0, Number((p.stock - item.qty).toFixed(2)));
-        }
+        if (p) p.stock = Math.max(0, Number((p.stock - item.qty).toFixed(2)));
       });
 
       const trx = {
         id: `TRX-${state.nextTrxNum++}`,
-        date: dateStr,
-        time: timeStr,
+        date: todayISO(0),
+        time: nowTimeStr(),
+        cashier: state.cashierName || 'Kasir',
         customer: customerNameInput.trim() || 'Umum',
+        note: trxNoteInput.trim(),
         method: paymentMethod,
+        status: paymentMethod === 'Kasbon' ? 'kasbon' : 'lunas',
+        settledMethod: null,
+        settledAt: null,
+        settledNote: '',
         items: detailed,
         total,
         profit,
         cashPaid: paid,
-        change: Math.max(0, paid - total),
-        isDemo: false
+        change: paymentMethod === 'Tunai' ? Math.max(0, paid - total) : 0
       };
 
       state.transactions.unshift(trx);
       saveState();
 
-      // Close mobile drawer if open
       document.getElementById('mobile-cart-drawer').classList.add('hidden');
       clearCart();
       renderKPIs(true);
-      showToast(`Transaksi ${trx.id} berhasil disimpan!`, 'success');
+      showToast(`Transaksi ${trx.id} disimpan ke database lokal!`, 'success');
       openReceiptModal(trx, true);
     }
 
-    // ============== RECEIPT MODAL ==============
+    // ============== RECEIPT MODAL (DETAILED) ==============
     function openReceiptModal(trx, isNew = false) {
       lastReceiptData = trx;
       const badge = document.getElementById('receipt-success-badge');
       badge.classList.toggle('hidden', !isNew);
       badge.classList.toggle('flex', isNew);
 
-      document.getElementById('rcp-store-name').textContent = state.storeName;
-      document.getElementById('rcp-meta').textContent = `${trx.id} · ${trx.date} ${trx.time}`;
+      document.getElementById('rcp-store-name').textContent = state.storeName || 'KiosBBM';
+      const addrEl = document.getElementById('rcp-store-address');
+      if (state.storeAddress) { addrEl.textContent = state.storeAddress; addrEl.classList.remove('hidden'); }
+      else addrEl.classList.add('hidden');
+      const phoneEl = document.getElementById('rcp-store-phone');
+      if (state.storePhone) { phoneEl.textContent = `Telp: ${state.storePhone}`; phoneEl.classList.remove('hidden'); }
+      else phoneEl.classList.add('hidden');
+
+      document.getElementById('rcp-id').textContent = trx.id;
+      document.getElementById('rcp-datetime').textContent = `${trx.date} · ${trx.time}`;
+      document.getElementById('rcp-cashier').textContent = trx.cashier || state.cashierName || 'Kasir';
+      document.getElementById('rcp-customer').textContent = trx.customer || 'Umum';
+
+      const unpaid = isTrxUnpaid(trx);
+      document.getElementById('rcp-status-badge').innerHTML = unpaid
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">BELUM LUNAS</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">LUNAS</span>`;
+
       document.getElementById('rcp-items').innerHTML = trx.items.map(i => `
-        <div class="flex justify-between gap-2">
-          <div>
-            <div class="font-semibold text-xs">${i.name}</div>
-            <div class="text-[11px] text-slate-400">${fmtQty(i.qty)} ${i.unit} × ${fmtRp(i.price)}</div>
+        <div class="grid grid-cols-12 items-start gap-1">
+          <div class="col-span-6">
+            <div class="font-semibold">${escapeHtml(i.name)}</div>
+            <div class="text-[10px] text-slate-400">@ ${fmtRp(i.price)} / ${escapeHtml(i.unit)}</div>
           </div>
-          <div class="font-semibold text-xs">${fmtRp(i.subtotal)}</div>
+          <div class="col-span-2 text-right text-slate-600 dark:text-slate-300">${fmtQty(i.qty)} ${i.unit === 'Tabung' ? 'Tbg' : escapeHtml(i.unit)}</div>
+          <div class="col-span-4 text-right font-semibold">${fmtRp(i.subtotal)}</div>
         </div>
       `).join('');
+
+      const totalQtyText = `${trx.items.length} item (${fmtQty(trx.items.reduce((s, i) => s + i.qty, 0))} unit)`;
+      document.getElementById('rcp-qty-summary').textContent = totalQtyText;
+      document.getElementById('rcp-subtotal').textContent = fmtRp(trx.total);
       document.getElementById('rcp-total').textContent = fmtRp(trx.total);
-      document.getElementById('rcp-method').textContent = trx.method;
+      document.getElementById('rcp-method').textContent = trx.settledMethod ? `Kasbon → ${trx.settledMethod}` : trx.method;
+
       const cashRow = document.getElementById('rcp-cash-row');
       if (trx.method === 'Tunai') {
         cashRow.classList.remove('hidden');
-        document.getElementById('rcp-cash').textContent = `${fmtRp(trx.cashPaid)} / ${fmtRp(trx.change)}`;
+        document.getElementById('rcp-paid').textContent = fmtRp(trx.cashPaid);
+        document.getElementById('rcp-change').textContent = fmtRp(trx.change);
       } else {
         cashRow.classList.add('hidden');
       }
-      document.getElementById('rcp-customer').textContent = trx.customer || 'Umum';
+
+      const settleRow = document.getElementById('rcp-settlement-row');
+      if (trx.method === 'Kasbon' && trx.status === 'lunas' && trx.settledAt) {
+        settleRow.classList.remove('hidden');
+        document.getElementById('rcp-settlement-info').textContent = `Dilunasi via ${trx.settledMethod} pada ${trx.settledAt}${trx.settledNote ? ' · ' + trx.settledNote : ''}`;
+      } else {
+        settleRow.classList.add('hidden');
+      }
+
+      const noteRow = document.getElementById('rcp-note-row');
+      if (trx.note) {
+        noteRow.classList.remove('hidden');
+        document.getElementById('rcp-note').textContent = trx.note;
+      } else {
+        noteRow.classList.add('hidden');
+      }
+
       document.getElementById('receipt-modal').classList.remove('hidden');
     }
 
@@ -1198,17 +1425,64 @@
       if (trx) openReceiptModal(trx, false);
     }
 
+    // ============== KASBON SETTLEMENT ==============
+    function openKasbonModal(id) {
+      const trx = state.transactions.find(t => t.id === id);
+      if (!trx) return;
+      settleTrxId = id;
+      settleMethod = 'Tunai';
+      document.getElementById('kb-trx-id').textContent = trx.id;
+      document.getElementById('kb-customer').textContent = trx.customer || 'Umum';
+      document.getElementById('kb-total').textContent = fmtRp(trx.total);
+      document.getElementById('kb-note').value = '';
+      renderSettleMethodBtns();
+      document.getElementById('kasbon-modal').classList.remove('hidden');
+    }
+
+    function renderSettleMethodBtns() {
+      document.querySelectorAll('.settle-method-btn').forEach(btn => {
+        const active = btn.dataset.settle === settleMethod;
+        btn.className = `settle-method-btn py-2 rounded-xl text-xs font-semibold transition-all active:scale-95 ${
+          active
+            ? 'bg-emerald-600 text-white shadow-sm'
+            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'
+        }`;
+      });
+    }
+
+    function confirmKasbonSettlement() {
+      const trx = state.transactions.find(t => t.id === settleTrxId);
+      if (!trx) return;
+      trx.status = 'lunas';
+      trx.settledMethod = settleMethod;
+      trx.settledAt = `${todayISO(0)} ${nowTimeStr()}`;
+      trx.settledNote = document.getElementById('kb-note').value.trim();
+      trx.cashPaid = trx.total;
+      trx.change = 0;
+
+      saveState();
+      closeModal('kasbon-modal');
+      renderKPIs(true);
+      renderHistory();
+      if (currentTab === 'laporan') { renderReports(); renderCharts(); }
+      showToast(`Kasbon ${trx.id} telah diubah menjadi LUNAS (${settleMethod})!`, 'success');
+    }
+
     // ============== RIWAYAT ==============
     function getFilteredTransactions() {
       const fDate = document.getElementById('filter-date').value;
+      const fStatus = document.getElementById('filter-status').value;
       const fPay = document.getElementById('filter-payment').value;
       const q = document.getElementById('search-trx').value.trim().toLowerCase();
 
       return state.transactions.filter(t => {
         if (fDate && t.date !== fDate) return false;
-        if (fPay !== 'semua' && t.method !== fPay) return false;
+        const unpaid = isTrxUnpaid(t);
+        if (fStatus === 'kasbon' && !unpaid) return false;
+        if (fStatus === 'lunas' && unpaid) return false;
+        if (fPay !== 'semua' && t.method !== fPay && t.settledMethod !== fPay) return false;
         if (q) {
-          const hay = `${t.id} ${t.customer} ${t.items.map(i => i.name).join(' ')}`.toLowerCase();
+          const hay = `${t.id} ${t.customer} ${t.note || ''} ${t.items.map(i => i.name).join(' ')}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1234,65 +1508,86 @@
       const mList = document.getElementById('history-mobile-list');
 
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-400 text-sm">Belum ada transaksi yang sesuai filter.</td></tr>`;
-        mList.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-200 dark:border-slate-800">Belum ada transaksi yang sesuai filter.</div>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-400 text-sm">Belum ada transaksi tercatat. Mulai jual di menu Kasir!</td></tr>`;
+        mList.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-200 dark:border-slate-800">Belum ada transaksi tercatat.</div>`;
         return;
       }
 
-      const methodBadge = (m) => {
+      const methodAndStatusBadge = (t) => {
+        const unpaid = isTrxUnpaid(t);
+        if (unpaid) {
+          return `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">Kasbon · Belum Lunas</span>`;
+        }
         const map = {
           Tunai: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300',
           QRIS: 'bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300',
-          Transfer: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300',
-          Kasbon: 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
+          Transfer: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300'
         };
-        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[m] || ''}">${m}</span>`;
+        const label = t.settledMethod ? `Lunas (${t.settledMethod})` : `${t.method} · Lunas`;
+        return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[t.settledMethod || t.method] || map.Tunai}">${label}</span>`;
       };
 
-      tbody.innerHTML = list.map(t => `
-        <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
-          <td class="px-4 py-3 whitespace-nowrap">
-            <div class="font-semibold text-xs">${t.id}</div>
-            <div class="text-[11px] text-slate-400">${t.date} · ${t.time}</div>
-          </td>
-          <td class="px-4 py-3 text-xs">${t.customer || 'Umum'}</td>
-          <td class="px-4 py-3 text-xs">
-            ${t.items.map(i => `<span class="inline-block mr-1.5 mb-0.5 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${i.name} (${fmtQty(i.qty)} ${i.unit === 'Tabung' ? 'Tbg' : 'L'})</span>`).join('')}
-          </td>
-          <td class="px-4 py-3 whitespace-nowrap">${methodBadge(t.method)}</td>
-          <td class="px-4 py-3 text-right font-bold text-xs whitespace-nowrap">${fmtRp(t.total)}</td>
-          <td class="px-4 py-3 text-right font-semibold text-xs text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${fmtRp(t.profit)}</td>
-          <td class="px-4 py-3 text-center whitespace-nowrap">
-            <button type="button" onclick="viewReceiptById('${t.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Lihat Struk"><i data-lucide="file-text" class="w-4 h-4"></i></button>
-            <button type="button" onclick="askDeleteTrx('${t.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-500" title="Batalkan & Kembalikan Stok"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
-          </td>
-        </tr>
-      `).join('');
-
-      mList.innerHTML = list.map(t => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-soft space-y-2.5">
-          <div class="flex items-start justify-between">
-            <div>
-              <div class="font-bold text-sm">${t.id} · ${t.customer || 'Umum'}</div>
+      tbody.innerHTML = list.map(t => {
+        const unpaid = isTrxUnpaid(t);
+        return `
+          <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="font-semibold text-xs">${t.id}</div>
               <div class="text-[11px] text-slate-400">${t.date} · ${t.time}</div>
+            </td>
+            <td class="px-4 py-3 text-xs">
+              <div class="font-medium">${escapeHtml(t.customer || 'Umum')}</div>
+              ${t.note ? `<div class="text-[10px] text-slate-400">${escapeHtml(t.note)}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 text-xs">
+              ${t.items.map(i => `<span class="inline-block mr-1.5 mb-0.5 px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${escapeHtml(i.name)} (${fmtQty(i.qty)} ${i.unit === 'Tabung' ? 'Tbg' : escapeHtml(i.unit)})</span>`).join('')}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              ${methodAndStatusBadge(t)}
+              ${t.settledAt ? `<div class="text-[10px] text-slate-400 mt-0.5">Lunas: ${t.settledAt}</div>` : ''}
+            </td>
+            <td class="px-4 py-3 text-right font-bold text-xs whitespace-nowrap">${fmtRp(t.total)}</td>
+            <td class="px-4 py-3 text-right font-semibold text-xs text-emerald-600 dark:text-emerald-400 whitespace-nowrap">${fmtRp(t.profit)}</td>
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                ${unpaid ? `<button type="button" onclick="openKasbonModal('${t.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white active:scale-95 transition-all">Lunasi</button>` : ''}
+                <button type="button" onclick="viewReceiptById('${t.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" title="Lihat Struk"><i data-lucide="file-text" class="w-4 h-4"></i></button>
+                <button type="button" onclick="askDeleteTrx('${t.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 text-rose-500" title="Batalkan & Kembalikan Stok"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mList.innerHTML = list.map(t => {
+        const unpaid = isTrxUnpaid(t);
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${unpaid ? 'border-amber-300 dark:border-amber-800' : 'border-slate-200/80 dark:border-slate-800'} shadow-soft space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-sm">${t.id} · ${escapeHtml(t.customer || 'Umum')}</div>
+                <div class="text-[11px] text-slate-400">${t.date} · ${t.time}</div>
+              </div>
+              ${methodAndStatusBadge(t)}
             </div>
-            ${methodBadge(t.method)}
-          </div>
-          <div class="flex flex-wrap gap-1.5 text-xs">
-            ${t.items.map(i => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${i.name} (${fmtQty(i.qty)} ${i.unit === 'Tabung' ? 'Tbg' : 'L'})</span>`).join('')}
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
-            <div>
-              <span class="font-extrabold text-sm">${fmtRp(t.total)}</span>
-              <span class="text-[11px] text-emerald-600 dark:text-emerald-400 ml-1.5">(Laba ${fmtRp(t.profit)})</span>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              ${t.items.map(i => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800">${escapeHtml(i.name)} (${fmtQty(i.qty)} ${i.unit === 'Tabung' ? 'Tbg' : escapeHtml(i.unit)})</span>`).join('')}
             </div>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="viewReceiptById('${t.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">Struk</button>
-              <button type="button" onclick="askDeleteTrx('${t.id}')" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            ${t.settledAt ? `<div class="text-[11px] text-emerald-600 dark:text-emerald-400">Dilunasi ${t.settledAt} via ${t.settledMethod}</div>` : ''}
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+              <div>
+                <span class="font-extrabold text-sm">${fmtRp(t.total)}</span>
+                <span class="text-[11px] text-emerald-600 dark:text-emerald-400 ml-1">(Laba ${fmtRp(t.profit)})</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${unpaid ? `<button type="button" onclick="openKasbonModal('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-500 hover:bg-amber-600 text-white active:scale-95">Lunasi</button>` : ''}
+                <button type="button" onclick="viewReceiptById('${t.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800">Struk</button>
+                <button type="button" onclick="askDeleteTrx('${t.id}')" class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       lucide.createIcons();
     }
@@ -1321,11 +1616,20 @@
     function exportCSV() {
       const list = getFilteredTransactions();
       if (list.length === 0) { showToast('Tidak ada data transaksi untuk diekspor.', 'warn'); return; }
-      const headers = ['No Transaksi', 'Tanggal', 'Jam', 'Pelanggan', 'Metode', 'Produk', 'Qty', 'Satuan', 'Harga', 'Subtotal', 'Estimasi Laba'];
+      const headers = ['No Transaksi', 'Tanggal', 'Jam', 'Kasir', 'Pelanggan', 'Metode Awal', 'Status', 'Metode Pelunasan', 'Tgl Lunas', 'Produk', 'Qty', 'Satuan', 'Harga', 'Subtotal', 'Estimasi Laba', 'Catatan'];
       const rows = [];
       list.forEach(t => {
         t.items.forEach(i => {
-          rows.push([t.id, t.date, t.time, `"${(t.customer || 'Umum').replace(/"/g, '""')}"`, t.method, `"${i.name}"`, i.qty, i.unit, i.price, i.subtotal, i.profit].join(','));
+          rows.push([
+            t.id, t.date, t.time,
+            `"${(t.cashier || '').replace(/"/g, '""')}"`,
+            `"${(t.customer || 'Umum').replace(/"/g, '""')}"`,
+            t.method, isTrxUnpaid(t) ? 'Belum Lunas' : 'Lunas',
+            t.settledMethod || '', t.settledAt || '',
+            `"${i.name.replace(/"/g, '""')}"`,
+            i.qty, i.unit, i.price, i.subtotal, i.profit,
+            `"${(t.note || '').replace(/"/g, '""')}"`
+          ].join(','));
         });
       });
       const csv = [headers.join(','), ...rows].join('\n');
@@ -1355,22 +1659,30 @@
       });
 
       const tbody = document.getElementById('report-product-body');
-      tbody.innerHTML = Object.values(prodTotals).map(r => `
+      const rows = Object.values(prodTotals);
+      tbody.innerHTML = rows.length ? rows.map(r => `
         <tr>
-          <td class="py-2.5 pr-3 font-medium">${r.name}</td>
-          <td class="py-2.5 px-3 text-right text-slate-500 dark:text-slate-400">${fmtQty(r.qty)} ${r.unit}</td>
+          <td class="py-2.5 pr-3 font-medium">${escapeHtml(r.name)}</td>
+          <td class="py-2.5 px-3 text-right text-slate-500 dark:text-slate-400">${fmtQty(r.qty)} ${escapeHtml(r.unit)}</td>
           <td class="py-2.5 px-3 text-right font-semibold">${fmtRp(r.omzet)}</td>
           <td class="py-2.5 pl-3 text-right font-semibold text-emerald-600 dark:text-emerald-400">${fmtRp(r.profit)}</td>
         </tr>
-      `).join('');
+      `).join('') : `<tr><td colspan="4" class="py-6 text-center text-slate-400 text-xs">Belum ada produk.</td></tr>`;
 
       const today = todayISO(0);
       const methods = ['Tunai', 'QRIS', 'Transfer', 'Kasbon'];
       const paySum = { Tunai: 0, QRIS: 0, Transfer: 0, Kasbon: 0 };
       const payCount = { Tunai: 0, QRIS: 0, Transfer: 0, Kasbon: 0 };
+
       state.transactions.filter(t => t.date === today).forEach(t => {
-        paySum[t.method] = (paySum[t.method] || 0) + t.total;
-        payCount[t.method] = (payCount[t.method] || 0) + 1;
+        if (isTrxUnpaid(t)) {
+          paySum.Kasbon += t.total;
+          payCount.Kasbon += 1;
+        } else {
+          const effective = t.settledMethod || t.method;
+          paySum[effective] = (paySum[effective] || 0) + t.total;
+          payCount[effective] = (payCount[effective] || 0) + 1;
+        }
       });
       const colorMap = { Tunai: 'bg-emerald-500', QRIS: 'bg-sky-500', Transfer: 'bg-indigo-500', Kasbon: 'bg-amber-500' };
       document.getElementById('report-payment-cards').innerHTML = methods.map(m => `
@@ -1378,7 +1690,7 @@
           <div class="flex items-center gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full ${colorMap[m]}"></span>
             <div>
-              <div class="font-semibold text-sm">${m}</div>
+              <div class="font-semibold text-sm">${m === 'Kasbon' ? 'Kasbon (Belum Lunas)' : m}</div>
               <div class="text-[11px] text-slate-400">${payCount[m]} transaksi hari ini</div>
             </div>
           </div>
@@ -1429,11 +1741,16 @@
       state.transactions.forEach(t => t.items.forEach(i => { catTotals[i.category] = (catTotals[i.category] || 0) + i.subtotal; }));
       const ctx2 = document.getElementById('chart-category-share');
       if (chartCategory) chartCategory.destroy();
+      const hasData = (catTotals.bensin + catTotals.solar + catTotals.lpg) > 0;
       chartCategory = new Chart(ctx2, {
         type: 'doughnut',
         data: {
-          labels: ['Bensin', 'Solar', 'LPG'],
-          datasets: [{ data: [catTotals.bensin, catTotals.solar, catTotals.lpg], backgroundColor: ['#f59e0b', '#6366f1', '#10b981'], borderWidth: 0 }]
+          labels: hasData ? ['Bensin', 'Solar', 'LPG'] : ['Belum ada transaksi'],
+          datasets: [{
+            data: hasData ? [catTotals.bensin, catTotals.solar, catTotals.lpg] : [1],
+            backgroundColor: hasData ? ['#f59e0b', '#6366f1', '#10b981'] : [isDark ? '#334155' : '#e2e8f0'],
+            borderWidth: 0
+          }]
         },
         options: {
           responsive: true,
@@ -1444,71 +1761,85 @@
       });
     }
 
-    // ============== STOK & HARGA ==============
+    // ============== STOK & HARGA (CRUD) ==============
     function renderStock() {
       const grid = document.getElementById('stock-cards-grid');
-      grid.innerHTML = state.products.map(p => {
-        const meta = catMeta[p.category];
-        const ratio = Math.min(100, Math.round((p.stock / Math.max(p.minStock * 3, 1)) * 100));
-        const isLow = p.stock <= p.minStock;
-        const margin = p.price - p.cost;
-
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isLow ? 'border-rose-300 dark:border-rose-900' : 'border-slate-200/80 dark:border-slate-800'} shadow-soft space-y-3">
-            <div class="flex items-start justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 rounded-xl ${meta.iconBg} flex items-center justify-center"><i data-lucide="${meta.icon}" class="w-5 h-5"></i></div>
-                <div>
-                  <h3 class="font-bold text-sm sm:text-base">${p.name}</h3>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${meta.badge}">${meta.label}</span>
-                </div>
-              </div>
-              <span class="text-xs font-bold ${isLow ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
-                ${isLow ? 'Menipis' : 'Aman'}
-              </span>
-            </div>
-
-            <div>
-              <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-500 dark:text-slate-400">Stok Tersedia</span>
-                <span class="font-bold">${fmtQty(p.stock)} ${p.unit} <span class="font-normal text-slate-400">(min ${p.minStock})</span></span>
-              </div>
-              <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full rounded-full transition-all duration-300 ${isLow ? 'bg-rose-500' : meta.bar}" style="width: ${ratio}%"></div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2 text-xs">
-              <div><div class="text-[10px] text-slate-400">Jual</div><div class="font-bold">${fmtRp(p.price).replace('Rp ', '')}</div></div>
-              <div><div class="text-[10px] text-slate-400">Modal</div><div class="font-semibold">${fmtRp(p.cost).replace('Rp ', '')}</div></div>
-              <div><div class="text-[10px] text-slate-400">Margin</div><div class="font-bold text-emerald-600 dark:text-emerald-400">+${fmtRp(margin).replace('Rp ', '')}</div></div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="openStockModal('${p.id}')" class="py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 transition-all active:scale-95 flex items-center justify-center gap-1">
-                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Restok / Edit
-              </button>
-              <button type="button" onclick="quickRestock('${p.id}', ${p.unit === 'L' ? 50 : 10})" class="py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-all active:scale-95">
-                Cepat +${p.unit === 'L' ? '50 L' : '10 Tbg'}
-              </button>
-            </div>
+      if (state.products.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white dark:bg-slate-900 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-800">
+            <p class="font-bold text-base mb-1">Belum ada produk</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Klik tombol <strong>Tambah Produk</strong> di atas untuk menambahkan Bensin, Solar, atau LPG.</p>
           </div>
         `;
-      }).join('');
+      } else {
+        grid.innerHTML = state.products.map(p => {
+          const meta = catMeta[p.category] || catMeta.bensin;
+          const ratio = Math.min(100, Math.round((p.stock / Math.max(p.minStock * 3, 1)) * 100));
+          const isLow = p.stock <= p.minStock;
+          const margin = p.price - p.cost;
+
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border ${isLow ? 'border-rose-300 dark:border-rose-900' : 'border-slate-200/80 dark:border-slate-800'} shadow-soft space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <div class="w-10 h-10 rounded-xl ${meta.iconBg} flex items-center justify-center shrink-0"><i data-lucide="${meta.icon}" class="w-5 h-5"></i></div>
+                  <div class="min-w-0">
+                    <h3 class="font-bold text-sm sm:text-base truncate">${escapeHtml(p.name)}</h3>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${meta.badge}">${meta.label}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <span class="text-xs font-bold mr-1 ${isLow ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">
+                    ${p.stock <= 0 ? 'Kosong' : (isLow ? 'Menipis' : 'Aman')}
+                  </span>
+                  <button type="button" onclick="askDeleteProduct('${p.id}')" title="Hapus Produk" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-all active:scale-95">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-500 dark:text-slate-400">Stok Tersedia</span>
+                  <span class="font-bold">${fmtQty(p.stock)} ${escapeHtml(p.unit)} <span class="font-normal text-slate-400">(min ${p.minStock})</span></span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${isLow ? 'bg-rose-500' : meta.bar}" style="width: ${ratio}%"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl p-2 text-xs">
+                <div><div class="text-[10px] text-slate-400">Jual</div><div class="font-bold">${fmtRp(p.price).replace('Rp ', '')}</div></div>
+                <div><div class="text-[10px] text-slate-400">Modal</div><div class="font-semibold">${fmtRp(p.cost).replace('Rp ', '')}</div></div>
+                <div><div class="text-[10px] text-slate-400">Margin</div><div class="font-bold text-emerald-600 dark:text-emerald-400">+${fmtRp(margin).replace('Rp ', '')}</div></div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openProductModal('${p.id}')" class="py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 transition-all active:scale-95 flex items-center justify-center gap-1">
+                  <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> Edit / Restok
+                </button>
+                <button type="button" onclick="quickRestock('${p.id}', ${p.unit === 'L' ? 50 : 10})" class="py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition-all active:scale-95">
+                  Cepat +${p.unit === 'L' ? '50 L' : `10 ${p.unit === 'Tabung' ? 'Tbg' : p.unit}`}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       const logEl = document.getElementById('stock-log-list');
       if (!state.stockLogs.length) {
         logEl.innerHTML = `<p class="text-xs text-slate-400">Belum ada log perubahan stok.</p>`;
       } else {
-        logEl.innerHTML = state.stockLogs.slice(0, 20).map(l => `
+        logEl.innerHTML = state.stockLogs.slice(0, 25).map(l => `
           <div class="flex items-center justify-between gap-2 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-xs">
             <div>
-              <span class="font-semibold">${l.product}</span>
-              <span class="text-slate-400 ml-1.5">${l.note || ''}</span>
+              <span class="font-semibold">${escapeHtml(l.product)}</span>
+              <span class="text-slate-400 ml-1.5">${escapeHtml(l.note || '')}</span>
             </div>
             <div class="text-right shrink-0">
-              <span class="font-bold ${l.change.startsWith('-') ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}">${l.change}</span>
-              <span class="text-[10px] text-slate-400 ml-1.5">${l.time}</span>
+              <span class="font-bold ${l.change.startsWith('-') ? 'text-rose-500' : 'text-emerald-600 dark:text-emerald-400'}">${escapeHtml(l.change)}</span>
+              <span class="text-[10px] text-slate-400 ml-1.5">${escapeHtml(l.time)}</span>
             </div>
           </div>
         `).join('');
@@ -1516,27 +1847,50 @@
       lucide.createIcons();
     }
 
-    function openStockModal(id) {
+    function openProductModal(id) {
+      const isEdit = Boolean(id);
+      const p = isEdit ? state.products.find(x => x.id === id) : null;
+      document.getElementById('stock-modal-title').textContent = isEdit ? `Edit & Restok ${p.name}` : 'Tambah Produk Baru';
+      document.getElementById('stock-modal-submit').textContent = isEdit ? 'Simpan Perubahan' : 'Tambahkan Produk';
+      document.getElementById('edit-prod-id').value = isEdit ? p.id : '';
+      document.getElementById('edit-prod-name').value = isEdit ? p.name : '';
+      document.getElementById('edit-prod-subtitle').value = isEdit ? (p.subtitle || '') : '';
+      document.getElementById('edit-prod-category').value = isEdit ? p.category : 'bensin';
+      document.getElementById('edit-prod-unit').value = isEdit ? p.unit : 'L';
+      document.getElementById('restock-label').textContent = isEdit ? `Tambah / Kurangi Stok (${p.unit})` : 'Stok Awal';
+      document.getElementById('edit-restock-qty').value = isEdit ? '' : '0';
+      document.getElementById('edit-restock-note').value = '';
+      document.getElementById('edit-sell-price').value = isEdit ? p.price : '';
+      document.getElementById('edit-cost-price').value = isEdit ? p.cost : '';
+      document.getElementById('edit-min-stock').value = isEdit ? p.minStock : '10';
+      document.getElementById('stock-modal').classList.remove('hidden');
+    }
+
+    function askDeleteProduct(id) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
-      document.getElementById('stock-modal-title').textContent = `Kelola ${p.name}`;
-      document.getElementById('edit-prod-id').value = p.id;
-      document.getElementById('edit-prod-unit').textContent = p.unit;
-      document.getElementById('edit-restock-qty').value = '';
-      document.getElementById('edit-restock-note').value = '';
-      document.getElementById('edit-sell-price').value = p.price;
-      document.getElementById('edit-cost-price').value = p.cost;
-      document.getElementById('edit-min-stock').value = p.minStock;
-      document.getElementById('stock-modal').classList.remove('hidden');
+      openConfirm(
+        `Hapus ${p.name}?`,
+        'Produk ini akan dihapus dari daftar Kasir dan Stok. Riwayat transaksi lama yang pernah mencatat produk ini tetap aman.',
+        () => {
+          state.products = state.products.filter(x => x.id !== id);
+          cart = cart.filter(c => c.productId !== id);
+          saveState();
+          renderStock();
+          renderProducts();
+          renderCart();
+          renderKPIs();
+          showToast(`Produk ${p.name} dihapus.`, 'info');
+        }
+      );
     }
 
     function quickRestock(id, amt) {
       const p = state.products.find(x => x.id === id);
       if (!p) return;
       p.stock = Number((p.stock + amt).toFixed(2));
-      const now = new Date();
       state.stockLogs.unshift({
-        time: `${todayISO(0)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+        time: `${todayISO(0)} ${nowTimeStr()}`,
         product: p.name,
         change: `+${amt} ${p.unit}`,
         note: 'Restok cepat'
@@ -1552,7 +1906,6 @@
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
     }
-
     function openConfirm(title, desc, onOk) {
       document.getElementById('confirm-title').textContent = title;
       document.getElementById('confirm-desc').textContent = desc;
@@ -1563,34 +1916,34 @@
     // ============== INTERACTIVE ONBOARDING TOUR ==============
     const tourSteps = [
       {
+        tab: 'stok',
+        targetId: 'btn-add-product',
+        title: '1. Kelola Produk BBM & LPG (CRUD)',
+        body: 'Tambah jenis BBM/LPG baru, ubah harga jual/modal, hapus produk, dan isi stok awal di menu Stok & Harga. Data langsung tersimpan di localStorage.'
+      },
+      {
         tab: 'kasir',
         targetId: 'tour-step-kategori',
-        title: '1. Pilih Kategori BBM atau LPG',
-        body: 'Gunakan filter ini untuk menampilkan Bensin (Pertalite, Pertamax), Solar (Biosolar, Dexlite), atau LPG dengan cepat.'
+        title: '2. Pilih Kategori BBM atau LPG',
+        body: 'Gunakan filter ini untuk menampilkan Bensin, Solar, atau LPG dengan cepat saat melayani pembeli.'
       },
       {
         tab: 'kasir',
         targetId: 'tour-step-produk',
-        title: '2. Tambah Penjualan dengan Satu Ketuk',
-        body: 'Ketuk tombol cepat seperti +1 L, +20rb, atau +1 Tbg untuk langsung memasukkan item ke keranjang tanpa perlu mengetik rumus.'
-      },
-      {
-        tab: 'kasir',
-        targetId: 'quick-kpi-ribbon',
-        title: '3. Pantau Omzet & Stok Secara Langsung',
-        body: 'Ringkasan omzet hari ini, estimasi laba, jumlah transaksi, dan peringatan stok menipis akan terbarui otomatis setiap kali transaksi disimpan.'
+        title: '3. Catat Penjualan dengan Satu Ketuk',
+        body: 'Ketuk tombol jumlah cepat (+1 L, +20rb, +1 Tbg) pada kartu produk untuk langsung memasukkan item ke keranjang dan cetak struk detail.'
       },
       {
         tab: 'riwayat',
         targetId: 'view-riwayat',
-        title: '4. Riwayat Harian & Ekspor CSV',
-        body: 'Filter transaksi per tanggal atau metode bayar, lihat ulang struk, batalkan transaksi jika salah input, dan unduh file CSV untuk rekap di Excel.'
+        title: '4. Riwayat & Pelunasan Kasbon',
+        body: 'Filter transaksi berdasarkan tanggal atau status Kasbon. Ketika pembeli membayar hutangnya, klik tombol "Lunasi" untuk mengubah status menjadi Lunas.'
       },
       {
-        tab: 'stok',
-        targetId: 'view-stok',
-        title: '5. Sesuaikan Harga & Restok Kapan Saja',
-        body: 'Ubah harga jual, harga modal, dan catat kiriman stok baru di menu Stok & Harga. Semua margin laba di laporan akan otomatis mengikuti harga terbaru.'
+        tab: 'laporan',
+        targetId: 'view-laporan',
+        title: '5. Laporan & Tutup Kasir Harian',
+        body: 'Pantau grafik omzet, estimasi laba, serta rekap uang masuk per metode pembayaran (Tunai, QRIS, Transfer) setiap hari.'
       }
     ];
     let tourIdx = -1;
@@ -1608,7 +1961,6 @@
     function renderTourStep() {
       clearTourHighlight();
       if (tourIdx < 0 || tourIdx >= tourSteps.length) { endTour(true); return; }
-
       const step = tourSteps[tourIdx];
       switchTab(step.tab);
 
@@ -1626,12 +1978,8 @@
           const rect = target.getBoundingClientRect();
           const tRect = tooltip.getBoundingClientRect();
           let top = rect.bottom + 14;
-          if (top + tRect.height > window.innerHeight - 16) {
-            top = Math.max(16, rect.top - tRect.height - 14);
-          }
-          if (top + tRect.height > window.innerHeight - 16) {
-            top = Math.max(16, (window.innerHeight - tRect.height) / 2);
-          }
+          if (top + tRect.height > window.innerHeight - 16) top = Math.max(16, rect.top - tRect.height - 14);
+          if (top + tRect.height > window.innerHeight - 16) top = Math.max(16, (window.innerHeight - tRect.height) / 2);
           let left = rect.left + (rect.width - tRect.width) / 2;
           left = Math.max(16, Math.min(left, window.innerWidth - tRect.width - 16));
           tooltip.style.top = `${top}px`;
@@ -1664,19 +2012,18 @@
       safeSet(TOUR_DONE_KEY, true);
       if (completed) {
         switchTab('kasir');
-        showToast('Panduan selesai! Selamat mencatat penjualan.', 'success');
+        showToast('Panduan selesai! Aplikasi siap digunakan.', 'success');
       }
     }
 
     // ============== INIT & EVENT BINDINGS ==============
     document.addEventListener('DOMContentLoaded', () => {
-      // Display Indonesian date
       const now = new Date();
       document.getElementById('header-date').textContent = now.toLocaleDateString('id-ID', {
         weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
       });
-      document.querySelector('h1').textContent = state.storeName;
-      document.getElementById('filter-date').value = todayISO(0);
+      document.getElementById('header-store-name').textContent = state.storeName || 'KiosBBM';
+      document.getElementById('filter-date').value = '';
 
       applyTheme();
       renderKPIs();
@@ -1684,7 +2031,7 @@
       renderCart();
       switchTab('kasir');
 
-      // Nav tabs
+      // Navigation tabs
       document.querySelectorAll('.nav-btn, .mnav-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
@@ -1702,12 +2049,8 @@
         renderCart();
         document.getElementById('mobile-cart-drawer').classList.remove('hidden');
       });
-      document.getElementById('btn-close-mobile-cart').addEventListener('click', () => {
-        document.getElementById('mobile-cart-drawer').classList.add('hidden');
-      });
-      document.getElementById('mobile-cart-backdrop').addEventListener('click', () => {
-        document.getElementById('mobile-cart-drawer').classList.add('hidden');
-      });
+      document.getElementById('btn-close-mobile-cart').addEventListener('click', () => document.getElementById('mobile-cart-drawer').classList.add('hidden'));
+      document.getElementById('mobile-cart-backdrop').addEventListener('click', () => document.getElementById('mobile-cart-drawer').classList.add('hidden'));
 
       // Theme toggle
       document.getElementById('btn-theme-toggle').addEventListener('click', () => {
@@ -1715,6 +2058,9 @@
         saveState();
         applyTheme();
       });
+
+      // Add Product button
+      document.getElementById('btn-add-product').addEventListener('click', () => openProductModal(null));
 
       // Tour controls
       document.getElementById('btn-start-tour').addEventListener('click', startTour);
@@ -1725,9 +2071,7 @@
       });
       document.getElementById('tour-skip-btn').addEventListener('click', () => endTour(false));
       document.getElementById('tour-backdrop').addEventListener('click', () => endTour(false));
-      document.getElementById('tour-prev-btn').addEventListener('click', () => {
-        if (tourIdx > 0) { tourIdx--; renderTourStep(); }
-      });
+      document.getElementById('tour-prev-btn').addEventListener('click', () => { if (tourIdx > 0) { tourIdx--; renderTourStep(); } });
       document.getElementById('tour-next-btn').addEventListener('click', () => {
         if (tourIdx < tourSteps.length - 1) { tourIdx++; renderTourStep(); }
         else endTour(true);
@@ -1735,6 +2079,7 @@
 
       // History filters
       document.getElementById('filter-date').addEventListener('change', renderHistory);
+      document.getElementById('filter-status').addEventListener('change', renderHistory);
       document.getElementById('filter-payment').addEventListener('change', renderHistory);
       document.getElementById('search-trx').addEventListener('input', renderHistory);
       document.getElementById('btn-all-dates').addEventListener('click', () => {
@@ -1743,25 +2088,46 @@
       });
       document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
 
-      // Receipt actions
+      // Kasbon settlement modal bindings
+      document.querySelectorAll('.settle-method-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settleMethod = btn.dataset.settle;
+          renderSettleMethodBtns();
+        });
+      });
+      document.getElementById('btn-confirm-settle').addEventListener('click', confirmKasbonSettlement);
+
+      // Receipt print & copy
       document.getElementById('btn-print-receipt').addEventListener('click', () => window.print());
       document.getElementById('btn-copy-receipt').addEventListener('click', () => {
         if (!lastReceiptData) return;
+        const t = lastReceiptData;
+        const unpaid = isTrxUnpaid(t);
         const lines = [
-          `${state.storeName} — ${lastReceiptData.id}`,
-          `${lastReceiptData.date} ${lastReceiptData.time} | ${lastReceiptData.customer}`,
-          '--------------------------',
-          ...lastReceiptData.items.map(i => `${i.name} ${fmtQty(i.qty)} ${i.unit} x ${fmtRp(i.price)} = ${fmtRp(i.subtotal)}`),
-          '--------------------------',
-          `Total: ${fmtRp(lastReceiptData.total)} (${lastReceiptData.method})`,
-          lastReceiptData.method === 'Tunai' ? `Bayar: ${fmtRp(lastReceiptData.cashPaid)} | Kembali: ${fmtRp(lastReceiptData.change)}` : ''
+          `${state.storeName || 'KiosBBM'}`,
+          state.storeAddress || '',
+          state.storePhone ? `Telp: ${state.storePhone}` : '',
+          '================================',
+          `No       : ${t.id}`,
+          `Tanggal  : ${t.date} ${t.time}`,
+          `Kasir    : ${t.cashier || state.cashierName || 'Kasir'}`,
+          `Pelanggan: ${t.customer || 'Umum'}`,
+          `Status   : ${unpaid ? 'BELUM LUNAS (KASBON)' : 'LUNAS'}`,
+          '--------------------------------',
+          ...t.items.map(i => `${i.name}\n  ${fmtQty(i.qty)} ${i.unit} x ${fmtRp(i.price)} = ${fmtRp(i.subtotal)}`),
+          '--------------------------------',
+          `TOTAL    : ${fmtRp(t.total)}`,
+          `Metode   : ${t.settledMethod ? `Kasbon -> ${t.settledMethod}` : t.method}`,
+          t.method === 'Tunai' ? `Dibayar  : ${fmtRp(t.cashPaid)}\nKembali  : ${fmtRp(t.change)}` : '',
+          t.settledAt ? `Pelunasan: ${t.settledAt} (${t.settledMethod})${t.settledNote ? ' - ' + t.settledNote : ''}` : '',
+          t.note ? `Catatan  : ${t.note}` : '',
+          '================================',
+          'Terima kasih atas kunjungan Anda.'
         ].filter(Boolean).join('\n');
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(lines).then(() => showToast('Struk disalin ke clipboard!', 'success')).catch(() => fallbackCopy(lines));
-        } else {
-          fallbackCopy(lines);
-        }
+          navigator.clipboard.writeText(lines).then(() => showToast('Struk detail disalin ke clipboard!', 'success')).catch(() => fallbackCopy(lines));
+        } else fallbackCopy(lines);
       });
 
       function fallbackCopy(text) {
@@ -1769,36 +2135,76 @@
         ta.value = text;
         document.body.appendChild(ta);
         ta.select();
-        try { document.execCommand('copy'); showToast('Struk disalin ke clipboard!', 'success'); }
+        try { document.execCommand('copy'); showToast('Struk detail disalin ke clipboard!', 'success'); }
         catch { showToast('Gagal menyalin struk.', 'error'); }
         document.body.removeChild(ta);
       }
 
-      // Stock edit form
+      // Product CRUD form submit
       document.getElementById('stock-modal-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('edit-prod-id').value;
-        const p = state.products.find(x => x.id === id);
-        if (!p) return;
+        const name = document.getElementById('edit-prod-name').value.trim();
+        const subtitle = document.getElementById('edit-prod-subtitle').value.trim();
+        const category = document.getElementById('edit-prod-category').value;
+        const unit = document.getElementById('edit-prod-unit').value;
+        const sell = Math.max(0, parseInt(document.getElementById('edit-sell-price').value, 10) || 0);
+        const cost = Math.max(0, parseInt(document.getElementById('edit-cost-price').value, 10) || 0);
+        const minS = Math.max(0, parseFloat(document.getElementById('edit-min-stock').value) || 0);
         const delta = parseFloat(document.getElementById('edit-restock-qty').value);
         const note = document.getElementById('edit-restock-note').value.trim();
-        const sell = parseInt(document.getElementById('edit-sell-price').value, 10);
-        const cost = parseInt(document.getElementById('edit-cost-price').value, 10);
-        const minS = parseFloat(document.getElementById('edit-min-stock').value);
 
-        if (!isNaN(delta) && delta !== 0) {
-          p.stock = Math.max(0, Number((p.stock + delta).toFixed(2)));
-          const t = new Date();
-          state.stockLogs.unshift({
-            time: `${todayISO(0)} ${String(t.getHours()).padStart(2, '0')}:${String(t.getMinutes()).padStart(2, '0')}`,
-            product: p.name,
-            change: `${delta > 0 ? '+' : ''}${fmtQty(delta)} ${p.unit}`,
-            note: note || 'Penyesuaian manual'
-          });
+        if (!name) { showToast('Nama produk wajib diisi.', 'warn'); return; }
+
+        if (id) {
+          const p = state.products.find(x => x.id === id);
+          if (!p) return;
+          p.name = name;
+          p.subtitle = subtitle;
+          p.category = category;
+          p.unit = unit;
+          p.price = sell;
+          p.cost = cost;
+          p.minStock = minS;
+          const qb = buildQuickButtons(category, unit);
+          p.quickQty = qb.quickQty;
+          p.quickNominal = qb.quickNominal;
+
+          if (!isNaN(delta) && delta !== 0) {
+            p.stock = Math.max(0, Number((p.stock + delta).toFixed(2)));
+            state.stockLogs.unshift({
+              time: `${todayISO(0)} ${nowTimeStr()}`,
+              product: p.name,
+              change: `${delta > 0 ? '+' : ''}${fmtQty(delta)} ${p.unit}`,
+              note: note || 'Penyesuaian stok'
+            });
+          }
+          showToast(`Produk ${p.name} diperbarui!`, 'success');
+        } else {
+          const initialStock = isNaN(delta) ? 0 : Math.max(0, delta);
+          const newProd = {
+            id: 'prod_' + Date.now(),
+            name,
+            subtitle: subtitle || catMeta[category].label,
+            category,
+            unit,
+            price: sell,
+            cost,
+            stock: initialStock,
+            minStock: minS,
+            ...buildQuickButtons(category, unit)
+          };
+          state.products.push(newProd);
+          if (initialStock > 0) {
+            state.stockLogs.unshift({
+              time: `${todayISO(0)} ${nowTimeStr()}`,
+              product: newProd.name,
+              change: `+${fmtQty(initialStock)} ${newProd.unit}`,
+              note: note || 'Stok awal produk baru'
+            });
+          }
+          showToast(`Produk ${newProd.name} ditambahkan!`, 'success');
         }
-        p.price = Math.max(0, sell || 0);
-        p.cost = Math.max(0, cost || 0);
-        p.minStock = Math.max(0, minS || 0);
 
         saveState();
         closeModal('stock-modal');
@@ -1806,34 +2212,86 @@
         renderProducts();
         renderCart();
         renderKPIs();
-        showToast(`Perubahan pada ${p.name} disimpan!`, 'success');
       });
 
-      // Settings modal
+      // Settings & DB modal
       document.getElementById('btn-mobile-settings').addEventListener('click', () => {
-        document.getElementById('setting-store-name').value = state.storeName;
+        document.getElementById('setting-store-name').value = state.storeName || '';
+        document.getElementById('setting-store-address').value = state.storeAddress || '';
+        document.getElementById('setting-store-phone').value = state.storePhone || '';
+        document.getElementById('setting-cashier-name').value = state.cashierName || '';
+        document.getElementById('db-stats-text').textContent = `${state.products.length} produk · ${state.transactions.length} transaksi · ${state.stockLogs.length} log stok tersimpan di perangkat ini.`;
         document.getElementById('settings-modal').classList.remove('hidden');
       });
-      document.getElementById('btn-save-store-name').addEventListener('click', () => {
-        const val = document.getElementById('setting-store-name').value.trim();
-        if (!val) return;
-        state.storeName = val;
-        document.querySelector('h1').textContent = val;
+
+      document.getElementById('btn-save-store-info').addEventListener('click', () => {
+        const name = document.getElementById('setting-store-name').value.trim() || 'KiosBBM';
+        state.storeName = name;
+        state.storeAddress = document.getElementById('setting-store-address').value.trim();
+        state.storePhone = document.getElementById('setting-store-phone').value.trim();
+        state.cashierName = document.getElementById('setting-cashier-name').value.trim() || 'Kasir';
+        document.getElementById('header-store-name').textContent = name;
         saveState();
         closeModal('settings-modal');
-        showToast('Nama toko berhasil diperbarui.', 'success');
+        showToast('Info toko berhasil disimpan.', 'success');
       });
+
+      document.getElementById('btn-backup-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `backup-kiosbbm-${todayISO(0)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON berhasil diunduh!', 'success');
+      });
+
+      document.getElementById('input-restore-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.transactions)) {
+              throw new Error('Format tidak valid');
+            }
+            state = parsed;
+            cart = [];
+            saveState();
+            document.getElementById('header-store-name').textContent = state.storeName || 'KiosBBM';
+            applyTheme();
+            renderKPIs(true);
+            renderProducts();
+            renderCart();
+            if (currentTab === 'riwayat') renderHistory();
+            if (currentTab === 'laporan') { renderReports(); renderCharts(); }
+            if (currentTab === 'stok') renderStock();
+            closeModal('settings-modal');
+            showToast('Database berhasil dipulihkan dari JSON!', 'success');
+          } catch {
+            showToast('File JSON tidak valid.', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
       document.getElementById('btn-replay-tour-settings').addEventListener('click', () => {
         closeModal('settings-modal');
         startTour();
       });
-      document.getElementById('btn-ask-reset').addEventListener('click', () => {
+
+      document.getElementById('btn-ask-clear-all').addEventListener('click', () => {
         closeModal('settings-modal');
-        openConfirm('Reset Data Demo?', 'Semua produk, harga, stok, dan riwayat transaksi akan dikembalikan ke data contoh awal.', () => {
-          state = createInitialState();
+        openConfirm('Reset Aplikasi ke Kosong?', 'Semua transaksi dan log stok akan dihapus, dan daftar produk kembali ke harga awal dengan stok 0.', () => {
+          state = createEmptyState();
           cart = [];
           saveState();
-          document.querySelector('h1').textContent = state.storeName;
+          document.getElementById('header-store-name').textContent = state.storeName;
           applyTheme();
           renderKPIs(true);
           renderProducts();
@@ -1841,19 +2299,7 @@
           if (currentTab === 'riwayat') renderHistory();
           if (currentTab === 'laporan') { renderReports(); renderCharts(); }
           if (currentTab === 'stok') renderStock();
-          showToast('Data demo berhasil direset.', 'info');
-        });
-      });
-      document.getElementById('btn-ask-clear-trx').addEventListener('click', () => {
-        closeModal('settings-modal');
-        openConfirm('Kosongkan Semua Transaksi?', 'Semua riwayat transaksi akan dihapus permanen agar Anda bisa mulai mencatat dari nol.', () => {
-          state.transactions = [];
-          state.nextTrxNum = 1001;
-          saveState();
-          renderKPIs(true);
-          if (currentTab === 'riwayat') renderHistory();
-          if (currentTab === 'laporan') { renderReports(); renderCharts(); }
-          showToast('Riwayat transaksi berhasil dikosongkan.', 'info');
+          showToast('Database lokal telah direset bersih.', 'info');
         });
       });
 
@@ -1866,12 +2312,11 @@
         }
       });
 
-      // First-time onboarding auto-trigger
+      // First-time banner (non-intrusive hint without blocking if user wants to immediately input)
       const tourDone = safeGet(TOUR_DONE_KEY, false);
       const hintDismissed = safeGet(HINT_DISMISSED_KEY, false);
-      if (!tourDone) {
-        if (!hintDismissed) document.getElementById('first-hint-banner').classList.remove('hidden');
-        setTimeout(() => startTour(), 600);
+      if (!tourDone && !hintDismissed) {
+        document.getElementById('first-hint-banner').classList.remove('hidden');
       }
 
       lucide.createIcons();
