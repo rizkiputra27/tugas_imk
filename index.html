@@ -220,7 +220,7 @@
         </div>
         <div>
           <p class="text-sm font-semibold text-emerald-900 dark:text-emerald-200">Siap digunakan — belum ada data transaksi contoh</p>
-          <p class="text-xs text-emerald-700 dark:text-emerald-300/90">Isi stok awal atau tambah produk BBM/LPG di menu <strong>Stok & Harga</strong>, lalu ikuti panduan singkat untuk mengenal alur aplikasi.</p>
+          <p class="text-xs text-emerald-700 dark:text-emerald-300/90">Stok awal Pertalite (10 L), LPG 3 kg (15 Tabung), dan Solar (50 L) sudah siap dijual. Ikuti panduan singkat atau sesuaikan harga di <strong>Stok & Harga</strong>.</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
@@ -601,6 +601,32 @@
     </div>
   </div>
 
+  <!-- Quick Stock Modal (Khusus shortcut Isi Stok Awal di Kasir) -->
+  <div id="quick-stock-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeModal('quick-stock-modal')"></div>
+    <div class="relative w-full max-w-xs sm:max-w-sm bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 anim-view">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="quick-stock-title" class="font-bold text-base">Isi Stok Awal</h3>
+        <button type="button" onclick="closeModal('quick-stock-modal')" class="p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="quick-stock-form" class="space-y-3.5">
+        <input type="hidden" id="qs-prod-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+            Jumlah Stok Masuk (<span id="qs-prod-unit">L</span>)
+          </label>
+          <input id="qs-qty" type="number" step="any" min="0.01" required placeholder="Contoh: 100"
+            class="w-full px-3.5 py-2.5 rounded-xl text-base font-bold border border-emerald-300 dark:border-emerald-700 bg-emerald-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="text-[11px] text-slate-400 mt-1.5">Stok saat ini: <span id="qs-current-stock" class="font-semibold text-slate-600 dark:text-slate-300">0 L</span></p>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('quick-stock-modal')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 transition-all">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white active:scale-95 transition-all">Tambah Stok</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Product CRUD Modal (Create / Edit / Restock) -->
   <div id="stock-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeModal('stock-modal')"></div>
@@ -761,7 +787,7 @@
 
   <script>
     // ============== LOCALSTORAGE DATABASE ==============
-    const STORAGE_KEY = 'kiosbbm_state_v2';
+    const STORAGE_KEY = 'kiosbbm_state_v3';
     const TOUR_DONE_KEY = 'kiosbbm_tour_done_v2';
     const HINT_DISMISSED_KEY = 'kiosbbm_hint_dismissed_v2';
 
@@ -786,8 +812,8 @@
     function buildQuickButtons(category, unit) {
       if (unit === 'L') {
         return {
-          quickQty: category === 'solar' ? [5, 10, 20] : [1, 2, 5],
-          quickNominal: category === 'solar' ? [50000, 100000, 150000] : [10000, 20000, 50000]
+          quickQty: [1, 2, 3, 5],
+          quickNominal: []
         };
       }
       return { quickQty: [1, 2, 3], quickNominal: [] };
@@ -796,13 +822,9 @@
     // Katalog dasar tanpa mock transaksi/log — langsung siap pakai & bisa di-CRUD penuh
     function createBaseProducts() {
       return [
-        { id: 'pertalite', name: 'Pertalite', subtitle: 'RON 90 · Bensin', category: 'bensin', unit: 'L', price: 10000, cost: 9000, stock: 0, minStock: 30, ...buildQuickButtons('bensin', 'L') },
-        { id: 'pertamax', name: 'Pertamax', subtitle: 'RON 92 · Bensin', category: 'bensin', unit: 'L', price: 15950, cost: 14800, stock: 0, minStock: 30, ...buildQuickButtons('bensin', 'L') },
-        { id: 'biosolar', name: 'Biosolar', subtitle: 'Subsidi · Solar', category: 'solar', unit: 'L', price: 6800, cost: 6000, stock: 0, minStock: 30, ...buildQuickButtons('solar', 'L') },
-        { id: 'dexlite', name: 'Dexlite', subtitle: 'CN 51 · Solar', category: 'solar', unit: 'L', price: 23700, cost: 22000, stock: 0, minStock: 20, ...buildQuickButtons('solar', 'L') },
-        { id: 'lpg3', name: 'LPG 3 kg', subtitle: 'Tabung Hijau', category: 'lpg', unit: 'Tabung', price: 19000, cost: 16500, stock: 0, minStock: 10, ...buildQuickButtons('lpg', 'Tabung') },
-        { id: 'lpg55', name: 'Bright Gas 5,5 kg', subtitle: 'Tabung Pink', category: 'lpg', unit: 'Tabung', price: 107000, cost: 98000, stock: 0, minStock: 5, ...buildQuickButtons('lpg', 'Tabung') },
-        { id: 'lpg12', name: 'LPG 12 kg', subtitle: 'Tabung Biru/Pink', category: 'lpg', unit: 'Tabung', price: 230000, cost: 215000, stock: 0, minStock: 5, ...buildQuickButtons('lpg', 'Tabung') }
+        { id: 'pertalite', name: 'Pertalite', subtitle: 'Eceran / Botol', category: 'bensin', unit: 'L', price: 12000, cost: 10000, stock: 10, minStock: 3, ...buildQuickButtons('bensin', 'L') },
+        { id: 'lpg3', name: 'LPG 3 kg', subtitle: 'Tabung Hijau', category: 'lpg', unit: 'Tabung', price: 21000, cost: 18000, stock: 15, minStock: 5, ...buildQuickButtons('lpg', 'Tabung') },
+        { id: 'solar', name: 'Solar', subtitle: 'Eceran / Botol', category: 'solar', unit: 'L', price: 8000, cost: 6800, stock: 50, minStock: 10, ...buildQuickButtons('solar', 'L') }
       ];
     }
 
@@ -1042,29 +1064,17 @@
             </div>
 
             ${isEmpty ? `
-              <button type="button" onclick="openProductModal('${p.id}')" class="w-full py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-dashed border-emerald-300 dark:border-emerald-800 transition-all active:scale-95 flex items-center justify-center gap-1.5">
+              <button type="button" onclick="openQuickStockModal('${p.id}')" class="w-full py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 border border-dashed border-emerald-300 dark:border-emerald-800 transition-all active:scale-95 flex items-center justify-center gap-1.5">
                 <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Isi Stok Awal
               </button>
             ` : `
-              <div class="space-y-2">
-                <div class="flex flex-wrap gap-1.5">
-                  ${(p.quickQty || [1, 2, 5]).map(q => `
-                    <button type="button" onclick="addToCart('${p.id}', ${q})"
-                      class="flex-1 min-w-[46px] py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300 transition-all active:scale-95">
-                      +${q} ${escapeHtml(shortUnit)}
-                    </button>
-                  `).join('')}
-                </div>
-                ${(p.quickNominal || []).length ? `
-                  <div class="flex flex-wrap gap-1.5">
-                    ${p.quickNominal.map(nom => `
-                      <button type="button" onclick="addByNominal('${p.id}', ${nom})"
-                        class="flex-1 min-w-[54px] py-1.5 px-1.5 rounded-lg text-[11px] font-semibold border border-dashed border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-all active:scale-95">
-                        ${nom / 1000}rb
-                      </button>
-                    `).join('')}
-                  </div>
-                ` : ''}
+              <div class="grid ${p.unit === 'L' ? 'grid-cols-2' : 'grid-cols-3'} gap-2">
+                ${(p.unit === 'L' ? [1, 2, 3, 5] : [1, 2, 3]).map(q => `
+                  <button type="button" onclick="addToCart('${p.id}', ${q})"
+                    class="py-2.5 px-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 dark:bg-slate-800 dark:hover:bg-emerald-950/60 dark:hover:text-emerald-300 border border-transparent hover:border-emerald-200 dark:hover:border-emerald-800 transition-all active:scale-95 whitespace-nowrap">
+                    +${q} ${escapeHtml(shortUnit)}
+                  </button>
+                `).join('')}
               </div>
             `}
           </div>
@@ -1094,11 +1104,16 @@
       if (countBadge) { countBadge.classList.remove('anim-pop'); void countBadge.offsetWidth; countBadge.classList.add('anim-pop'); }
     }
 
-    function addByNominal(productId, nominal) {
-      const p = state.products.find(x => x.id === productId);
-      if (!p || p.price <= 0) return;
-      const calcQty = Number((nominal / p.price).toFixed(2));
-      addToCart(productId, calcQty);
+    function openQuickStockModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('quick-stock-title').textContent = `Isi Stok Awal — ${p.name}`;
+      document.getElementById('qs-prod-id').value = p.id;
+      document.getElementById('qs-prod-unit').textContent = p.unit;
+      document.getElementById('qs-current-stock').textContent = `${fmtQty(p.stock)} ${p.unit}`;
+      document.getElementById('qs-qty').value = '';
+      document.getElementById('quick-stock-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('qs-qty').focus(), 80);
     }
 
     function updateCartQty(productId, newQty) {
@@ -1180,11 +1195,11 @@
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">${fmtRp(item.price)} / ${escapeHtml(item.unit)}</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty - (item.unit === 'L' ? 0.5 : 1)).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">-</button>
+                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty - 1).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">-</button>
                   <input type="number" step="any" min="0.1" value="${fmtQty(item.qty)}"
                     onchange="updateCartQty('${item.productId}', this.value)"
                     class="w-12 text-center py-1 rounded-lg text-xs font-bold border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900" />
-                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty + (item.unit === 'L' ? 0.5 : 1)).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">+</button>
+                  <button type="button" onclick="updateCartQty('${item.productId}', ${Number((item.qty + 1).toFixed(2))})" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-sm flex items-center justify-center active:scale-90">+</button>
                 </div>
                 <div class="text-right min-w-[70px]">
                   <div class="font-bold text-xs">${fmtRp(item.subtotal)}</div>
@@ -1931,7 +1946,7 @@
         tab: 'kasir',
         targetId: 'tour-step-produk',
         title: '3. Catat Penjualan dengan Satu Ketuk',
-        body: 'Ketuk tombol jumlah cepat (+1 L, +20rb, +1 Tbg) pada kartu produk untuk langsung memasukkan item ke keranjang dan cetak struk detail.'
+        body: 'Ketuk tombol jumlah cepat (+1 L, +2 L, +3 L, +5 L atau +1 Tbg) pada kartu produk untuk langsung memasukkan pembelian ke keranjang.'
       },
       {
         tab: 'riwayat',
@@ -2139,6 +2154,32 @@
         catch { showToast('Gagal menyalin struk.', 'error'); }
         document.body.removeChild(ta);
       }
+
+      // Quick Stock shortcut form submit (Kasir)
+      document.getElementById('quick-stock-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('qs-prod-id').value;
+        const p = state.products.find(x => x.id === id);
+        if (!p) return;
+        const qty = parseFloat(document.getElementById('qs-qty').value);
+        if (isNaN(qty) || qty <= 0) {
+          showToast('Masukkan jumlah stok lebih dari 0.', 'warn');
+          return;
+        }
+        p.stock = Number((p.stock + qty).toFixed(2));
+        state.stockLogs.unshift({
+          time: `${todayISO(0)} ${nowTimeStr()}`,
+          product: p.name,
+          change: `+${fmtQty(qty)} ${p.unit}`,
+          note: 'Isi stok awal dari Kasir'
+        });
+        saveState();
+        closeModal('quick-stock-modal');
+        renderProducts();
+        renderKPIs();
+        if (currentTab === 'stok') renderStock();
+        showToast(`Stok ${p.name} ditambah +${fmtQty(qty)} ${p.unit}!`, 'success');
+      });
 
       // Product CRUD form submit
       document.getElementById('stock-modal-form').addEventListener('submit', (e) => {
